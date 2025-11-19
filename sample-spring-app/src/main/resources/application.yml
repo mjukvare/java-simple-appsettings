@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    driver-class-name: org.postgresql.Driver
+    username: postgres
+    password: postgres
+    url: jdbc:postgresql://localhost:5432/postgres
+  jpa:
+    properties:
+      hibernate:
+        default_schema: appsettings_sample
+  flyway:
+    enabled: true
+    schemas:
+      - appsettings_sample
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+  application:
+    name: sample-spring-app
+simple-appsettings:
+  jpa:
+    table-name: customsettings
