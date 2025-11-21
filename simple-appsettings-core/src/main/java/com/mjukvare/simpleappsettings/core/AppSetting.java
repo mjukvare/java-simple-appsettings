@@ -27,6 +27,13 @@ public abstract class AppSetting {
         return description;
     }
 
+    /**
+     * Get the parameters for this app setting.
+     *
+     * @return the parameters for this app setting.
+     * @throws IllegalArgumentException if the parameters cannot be converted to the expected type.
+     * @param <T> the expected type of the parameters.
+     */
     public <T extends Parameters> T getParameters() {
         try {
             @SuppressWarnings("unchecked")
