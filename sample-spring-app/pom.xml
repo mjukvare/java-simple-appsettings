@@ -27,13 +27,13 @@
         <dependency>
             <groupId>com.mjukvare</groupId>
             <artifactId>simple-appsettings-spring-jpa</artifactId>
-            <version>0.1.2</version>
+            <version>0.2.0</version>
         </dependency>
 
         <dependency>
             <groupId>com.mjukvare</groupId>
             <artifactId>simple-appsettings-spring-controller</artifactId>
-            <version>0.1.2</version>
+            <version>0.2.0</version>
         </dependency>
 
         <dependency>
