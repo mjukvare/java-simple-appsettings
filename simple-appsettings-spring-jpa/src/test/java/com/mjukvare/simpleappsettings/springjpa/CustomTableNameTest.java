@@ -32,7 +32,7 @@ class CustomTableNameTest implements PostgresContainer {
         @Transactional(propagation = Propagation.NOT_SUPPORTED)
         void shouldUseCustomTableName() {
             TestParameters params = new TestParameters("test-name", 42);
-            AppSetting<TestParameters> setting = new AppSetting<>(params, true, "Test description");
+            AppSetting setting = new TestAppSetting(params, true, "Test description");
 
             assertThatNoException().isThrownBy(() -> settingsStore.save(setting));
         }

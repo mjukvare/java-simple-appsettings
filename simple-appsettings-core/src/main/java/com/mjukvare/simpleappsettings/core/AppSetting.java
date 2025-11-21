@@ -2,19 +2,19 @@ package com.mjukvare.simpleappsettings.core;
 
 import java.util.Objects;
 
-public class AppSetting<T extends Parameters> {
+public abstract class AppSetting {
     private String name;
     private String description;
     private boolean enabled;
-    private T parameters;
+    private Parameters parameters;
 
-    protected AppSetting() {
+    private AppSetting() {
         // An empty default constructor to make it easily
         // integrate with e.g., Spring JPA.
     }
 
-    public AppSetting(T parameters, boolean enabled, String description) {
-        name = parameters.getClass().getSimpleName();
+    protected AppSetting(Parameters parameters, boolean enabled, String description) {
+        name = this.getClass().getSimpleName();
         this.parameters = parameters;
         this.enabled = enabled;
         this.description = description;
@@ -32,8 +32,18 @@ public class AppSetting<T extends Parameters> {
         return description;
     }
 
-    public T getParameters() {
-        return parameters;
+    public <T extends Parameters> T getParameters() {
+        try {
+            @SuppressWarnings("unchecked")
+            T converted = (T) parameters;
+            return converted;
+        } catch (ClassCastException e) {
+            throw new IllegalArgumentException("Parameters cannot be converted to the expected type", e);
+        }
+    }
+
+    void setName(String name) {
+        this.name = name;
     }
 
     void setEnabled(boolean isEnabled) {
@@ -44,7 +54,7 @@ public class AppSetting<T extends Parameters> {
         this.description = description;
     }
 
-    void setParameters(T parameters) {
+    <T extends Parameters> void setParameters(T parameters) {
         this.parameters = Objects.requireNonNull(parameters, "parameters cannot be null");
     }
 

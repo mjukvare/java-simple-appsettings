@@ -23,6 +23,9 @@ public class AppSettingEntity {
     @Column(name = "enabled", nullable = false)
     private boolean enabled;
 
+    @Column(name = "type", nullable = false)
+    private String type;
+
     @Column(name = "parameters", nullable = false, columnDefinition = "jsonb")
     @ColumnTransformer(write = "?::json")
     @Convert(converter = ParametersConverter.class)
@@ -32,10 +35,11 @@ public class AppSettingEntity {
         // JPA requires a no-arg constructor
     }
 
-    public AppSettingEntity(String name, String description, boolean enabled, Parameters parameters) {
+    public AppSettingEntity(String name, String description, boolean enabled, String type, Parameters parameters) {
         this.name = name;
         this.description = description;
         this.enabled = enabled;
+        this.type = type;
         this.parameters = parameters;
     }
 
@@ -69,5 +73,13 @@ public class AppSettingEntity {
 
     public void setParameters(Parameters parameters) {
         this.parameters = parameters;
+    }
+
+    public String getType() {
+        return type;
+    }
+
+    public void setType(String type) {
+        this.type = type;
     }
 }

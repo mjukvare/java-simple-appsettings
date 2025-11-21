@@ -1,6 +1,6 @@
 package com.mjukvare.simpleappsettings.core.exceptions;
 
-import com.mjukvare.simpleappsettings.core.Parameters;
+import com.mjukvare.simpleappsettings.core.AppSetting;
 
 public class MissingAppSettingException extends RuntimeException {
     public MissingAppSettingException(String appsettingName) {
@@ -9,7 +9,7 @@ public class MissingAppSettingException extends RuntimeException {
         );
     }
 
-    public MissingAppSettingException(Class<? extends Parameters> type) {
+    public MissingAppSettingException(Class<AppSetting> type) {
         this(type.getSimpleName());
     }
 }

@@ -11,20 +11,20 @@ class AppSettingsShould {
     void beNamedAfterTheParameters() {
         // Arrange
         TestParameters parameters = new TestParameters("test");
-        var settings = new AppSetting<>(parameters, true, "test");
+        var settings = new TestAppSetting(parameters, true, "test");
 
         // Act
         String result = settings.getName();
 
         // Assert
-        assertThat(result).isEqualTo("TestParameters");
+        assertThat(result).isEqualTo("TestAppSetting");
     }
 
     @Test
     void returnTheParameters() {
         // Arrange
         TestParameters parameters = new TestParameters("test");
-        var settings = new AppSetting<>(parameters, true, "test");
+        var settings = new TestAppSetting(parameters, true, "test");
 
         // Act
         TestParameters result = settings.getParameters();

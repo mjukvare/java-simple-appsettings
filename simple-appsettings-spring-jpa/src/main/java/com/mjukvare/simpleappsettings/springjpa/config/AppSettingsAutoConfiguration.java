@@ -4,7 +4,7 @@ import com.fasterxml.jackson.databind.DeserializationFeature;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.mjukvare.simpleappsettings.core.AppSettingsManager;
+import com.mjukvare.simpleappsettings.core.AppSettingManager;
 import com.mjukvare.simpleappsettings.springjpa.AppSettingRepository;
 import com.mjukvare.simpleappsettings.springjpa.JpaSettingsStore;
 import org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy;
@@ -27,7 +27,7 @@ import org.springframework.context.annotation.ComponentScan;
  * Use the {@code @EnableSimpleAppSettings} annotation on your application class to enable these features.
  */
 @AutoConfiguration
-@ConditionalOnClass({AppSettingsManager.class, AppSettingRepository.class})
+@ConditionalOnClass({AppSettingManager.class, AppSettingRepository.class})
 @EnableConfigurationProperties(AppSettingsProperties.class)
 @ComponentScan(basePackages = "com.mjukvare.simpleappsettings.springjpa")
 public class AppSettingsAutoConfiguration {
@@ -38,8 +38,8 @@ public class AppSettingsAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean
-    public AppSettingsManager appSettingsManager(JpaSettingsStore jpaSettingsStore) {
-        return new AppSettingsManager(jpaSettingsStore);
+    public AppSettingManager appSettingsManager(JpaSettingsStore jpaSettingsStore) {
+        return new AppSettingManager(jpaSettingsStore);
     }
 
     /**

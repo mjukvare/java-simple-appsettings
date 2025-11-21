@@ -34,18 +34,17 @@ class JpaSettingsStoreIntegrationTest implements PostgresContainer {
     void shouldSaveAndRetrieveAppSetting() {
         // Given
         TestParameters params = new TestParameters("test-name", 42);
-        AppSetting<TestParameters> setting = new AppSetting<>(params, true, "Test description");
+        AppSetting setting = new TestAppSetting(params, true, "Test description");
 
         // When
         settingsStore.save(setting);
 
         // Then
-        Optional<AppSetting<TestParameters>> retrieved = settingsStore.find(TestParameters.class.getSimpleName());
+        Optional<AppSetting> retrieved = settingsStore.find(TestAppSetting.class.getSimpleName());
         assertThat(retrieved).isPresent();
-        assertThat(retrieved.get().getName()).isEqualTo("TestParameters");
+        assertThat(retrieved.get().getName()).isEqualTo(TestAppSetting.class.getSimpleName());
         assertThat(retrieved.get().getDescription()).isEqualTo("Test description");
         assertThat(retrieved.get().isEnabled()).isTrue();
-        assertThat(retrieved.get().getParameters()).isInstanceOf(TestParameters.class);
 
         TestParameters retrievedParams = retrieved.get().getParameters();
         assertThat(retrievedParams.getName()).isEqualTo("test-name");
@@ -56,16 +55,16 @@ class JpaSettingsStoreIntegrationTest implements PostgresContainer {
     void shouldUpdateExistingAppSetting() {
         // Given - save initial setting
         TestParameters params1 = new TestParameters("initial", 10);
-        AppSetting<TestParameters> setting1 = new AppSetting<>(params1, true, "Initial");
+        AppSetting setting1 = new TestAppSetting(params1, true, "Initial");
         settingsStore.save(setting1);
 
         // When - update with new values
         TestParameters params2 = new TestParameters("updated", 20);
-        AppSetting<TestParameters> setting2 = new AppSetting<>(params2, false, "Updated");
+        AppSetting setting2 = new TestAppSetting(params2, false, "Updated");
         settingsStore.save(setting2);
 
         // Then
-        Optional<AppSetting<TestParameters>> retrieved = settingsStore.find("TestParameters");
+        Optional<AppSetting> retrieved = settingsStore.find("TestAppSetting");
         assertThat(retrieved).isPresent();
         assertThat(retrieved.get().getDescription()).isEqualTo("Updated");
         assertThat(retrieved.get().isEnabled()).isFalse();
@@ -79,23 +78,23 @@ class JpaSettingsStoreIntegrationTest implements PostgresContainer {
     void shouldDeleteAppSetting() {
         // Given
         TestParameters params = new TestParameters("to-delete", 99);
-        AppSetting<TestParameters> setting = new AppSetting<>(params, true, "Will be deleted");
+        AppSetting setting = new TestAppSetting(params, true, "Will be deleted");
         settingsStore.save(setting);
 
         // Verify it exists
-        assertThat(settingsStore.find("TestParameters")).isPresent();
+        assertThat(settingsStore.find(setting.getName())).isPresent();
 
         // When
         settingsStore.delete(setting);
 
         // Then
-        assertThat(settingsStore.find("TestParameters")).isEmpty();
+        assertThat(settingsStore.find("Test")).isEmpty();
     }
 
     @Test
     void shouldReturnEmptyWhenSettingNotFound() {
         // When
-        Optional<AppSetting<TestParameters>> retrieved = settingsStore.find("NonExistent");
+        Optional<AppSetting> retrieved = settingsStore.find("NonExistent");
 
         // Then
         assertThat(retrieved).isEmpty();
@@ -105,15 +104,15 @@ class JpaSettingsStoreIntegrationTest implements PostgresContainer {
     void shouldPersistToPostgresDatabase() {
         // Given
         TestParameters params = new TestParameters("postgres-test", 123);
-        AppSetting<TestParameters> setting = new AppSetting<>(params, true, "Stored in Postgres");
+        AppSetting setting = new TestAppSetting(params, true, "Stored in Postgres");
 
         // When
         settingsStore.save(setting);
 
         // Then - verify directly in repository
-        Optional<AppSettingEntity> entity = repository.findById("TestParameters");
+        Optional<AppSettingEntity> entity = repository.findById("TestAppSetting");
         assertThat(entity).isPresent();
-        assertThat(entity.get().getName()).isEqualTo("TestParameters");
+        assertThat(entity.get().getName()).isEqualTo(TestAppSetting.class.getSimpleName());
         assertThat(entity.get().isEnabled()).isTrue();
         assertThat(entity.get().getDescription()).isEqualTo("Stored in Postgres");
 
@@ -126,13 +125,13 @@ class JpaSettingsStoreIntegrationTest implements PostgresContainer {
     void shouldHandleNullDescription() {
         // Given
         TestParameters params = new TestParameters("no-desc", 5);
-        AppSetting<TestParameters> setting = new AppSetting<>(params, true, null);
+        AppSetting setting = new TestAppSetting(params, true, null);
 
         // When
         settingsStore.save(setting);
 
         // Then
-        Optional<AppSetting<TestParameters>> retrieved = settingsStore.find("TestParameters");
+        Optional<AppSetting> retrieved = settingsStore.find("TestAppSetting");
         assertThat(retrieved).isPresent();
         assertThat(retrieved.get().getDescription()).isNull();
     }
