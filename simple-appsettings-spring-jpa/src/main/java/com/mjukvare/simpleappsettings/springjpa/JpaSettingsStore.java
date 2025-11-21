@@ -3,12 +3,14 @@ package com.mjukvare.simpleappsettings.springjpa;
 import com.mjukvare.simpleappsettings.core.AppSetting;
 import com.mjukvare.simpleappsettings.core.SettingsStore;
 import com.mjukvare.simpleappsettings.springjpa.exceptions.EntityConversionException;
+import org.objenesis.Objenesis;
+import org.objenesis.ObjenesisStd;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.ReflectionUtils;
 
-import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Optional;
@@ -20,6 +22,7 @@ import java.util.Optional;
 @Component
 public class JpaSettingsStore implements SettingsStore {
     private static final Logger log = LoggerFactory.getLogger(JpaSettingsStore.class);
+    private static final Objenesis objenesis = new ObjenesisStd();
 
     private final AppSettingRepository repository;
 
@@ -69,41 +72,30 @@ public class JpaSettingsStore implements SettingsStore {
         }
     }
 
-    @SuppressWarnings({"java:S3011"})
     private AppSetting toAppSetting(AppSettingEntity entity) {
         try {
             Class<?> appSettingClass = Class.forName(entity.getType());
 
-            // Create a constructor for the subclass that uses AppSetting's no-arg constructor
-            Constructor<?> baseConstructor = AppSetting.class.getDeclaredConstructor();
-            baseConstructor.setAccessible(true);
+            // Use Objenesis to instantiate the subclass without calling any constructor
+            AppSetting appSetting = (AppSetting) objenesis.newInstance(appSettingClass);
 
-            Constructor<?> subclassConstructor = sun.reflect.ReflectionFactory
-                    .getReflectionFactory()
-                    .newConstructorForSerialization(appSettingClass, baseConstructor);
-
-            AppSetting appSetting = (AppSetting) subclassConstructor.newInstance();
-
-            // Use reflection to set fields
-            Field nameField = AppSetting.class.getDeclaredField("name");
-            nameField.setAccessible(true);
-            nameField.set(appSetting, entity.getName());
-
-            Field descriptionField = AppSetting.class.getDeclaredField("description");
-            descriptionField.setAccessible(true);
-            descriptionField.set(appSetting, entity.getDescription());
-
-            Field enabledField = AppSetting.class.getDeclaredField("enabled");
-            enabledField.setAccessible(true);
-            enabledField.set(appSetting, entity.isEnabled());
-
-            Field parametersField = AppSetting.class.getDeclaredField("parameters");
-            parametersField.setAccessible(true);
-            parametersField.set(appSetting, entity.getParameters());
+            // Use Spring's ReflectionUtils to set fields
+            setField(appSetting, "name", entity.getName());
+            setField(appSetting, "description", entity.getDescription());
+            setField(appSetting, "enabled", entity.isEnabled());
+            setField(appSetting, "parameters", entity.getParameters());
 
             return appSetting;
         } catch (Exception e) {
             throw new EntityConversionException(entity);
+        }
+    }
+
+    private void setField(AppSetting appSetting, String fieldName, Object value) {
+        Field field = ReflectionUtils.findField(AppSetting.class, fieldName);
+        if (field != null) {
+            ReflectionUtils.makeAccessible(field);
+            ReflectionUtils.setField(field, appSetting, value);
         }
     }
 

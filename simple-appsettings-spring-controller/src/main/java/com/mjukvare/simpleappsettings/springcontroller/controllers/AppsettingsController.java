@@ -14,7 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/appsettings")
+@RequestMapping("${simple-appsettings.controller.base-path:/api/appsettings}")
 public class AppsettingsController {
     public AppsettingsController(AppSettingManager manager) {
         this.manager = manager;

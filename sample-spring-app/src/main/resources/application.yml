@@ -19,3 +19,5 @@ spring:
 simple-appsettings:
   jpa:
     table-name: customsettings
+  controller:
+    base-path: /api/customsettings
