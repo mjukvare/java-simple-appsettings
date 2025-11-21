@@ -7,12 +7,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
 import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
 
 import static org.assertj.core.api.Assertions.assertThatNoException;
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
 class CustomTableNameTest implements PostgresContainer {
 
@@ -28,18 +28,21 @@ class CustomTableNameTest implements PostgresContainer {
         @Autowired
         private JpaSettingsStore settingsStore;
 
+
+        @Autowired
+        private TestEntityManager entityManager;
+
         @Test
-        @Transactional(propagation = Propagation.NOT_SUPPORTED)
         void shouldUseCustomTableName() {
             TestParameters params = new TestParameters("test-name", 42);
             AppSetting setting = new TestAppSetting(params, true, "Test description");
 
             assertThatNoException().isThrownBy(() -> settingsStore.save(setting));
-        }
 
-        @Test
-        void shouldSaveAndRetrieve() {
-            // Another test with custom_table
+            Long count = (Long) entityManager.getEntityManager()
+                    .createNativeQuery("SELECT COUNT(*) FROM custom_table")
+                    .getSingleResult();
+            assertThat(count).isEqualTo(1);
         }
     }
 
@@ -52,9 +55,20 @@ class CustomTableNameTest implements PostgresContainer {
         @Autowired
         private JpaSettingsStore settingsStore;
 
+        @Autowired
+        private TestEntityManager entityManager;
+
         @Test
         void shouldUseDefaultTableName() {
-            // Test with app_settings (default)
+            TestParameters params = new TestParameters("test-name", 42);
+            AppSetting setting = new TestAppSetting(params, true, "Test description");
+
+            assertThatNoException().isThrownBy(() -> settingsStore.save(setting));
+
+            Long count = (Long) entityManager.getEntityManager()
+                    .createNativeQuery("SELECT COUNT(*) FROM appsettings")
+                    .getSingleResult();
+            assertThat(count).isEqualTo(1);
         }
     }
 }

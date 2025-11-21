@@ -72,14 +72,15 @@ public class JpaSettingsStore implements SettingsStore {
         }
     }
 
+    /**
+     * This method relies heavily on reflection to instantiate the app setting class.
+     */
     private AppSetting toAppSetting(AppSettingEntity entity) {
         try {
             Class<?> appSettingClass = Class.forName(entity.getType());
 
-            // Use Objenesis to instantiate the subclass without calling any constructor
             AppSetting appSetting = (AppSetting) objenesis.newInstance(appSettingClass);
 
-            // Use Spring's ReflectionUtils to set fields
             setField(appSetting, "name", entity.getName());
             setField(appSetting, "description", entity.getDescription());
             setField(appSetting, "enabled", entity.isEnabled());

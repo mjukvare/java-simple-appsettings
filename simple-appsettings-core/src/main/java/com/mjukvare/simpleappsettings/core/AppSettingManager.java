@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * A class for managing app settings with backing setting store, see {@link SettingsStore}.
+ * A simple class for managing app settings with backing setting store, see {@link SettingsStore}.
  */
 public class AppSettingManager {
     private static final Logger log = LoggerFactory.getLogger(AppSettingManager.class);
@@ -22,6 +22,14 @@ public class AppSettingManager {
 
     private final SettingsStore store;
 
+    /**
+     * Save the given app setting to the store.<p/>
+     * The app setting's name is automatically set to the class name of the given app setting type.
+     * If the name contains 'AppSetting' it is removed from the name.<p/>
+     *
+     * @param appSetting the new app setting.
+     * @throws AlreadyExistsException if the app setting already exists in the store.
+     */
     public void save(AppSetting appSetting) {
         if (appSetting.getParameters() == null) throw new IllegalArgumentException("parameters cannot be null");
 
@@ -39,16 +47,11 @@ public class AppSettingManager {
         log.info("Saved app setting: {} (enabled: {})", appSetting.getName(), appSetting.isEnabled());
     }
 
-    private String getAppSettingName(Class<?> appsettingType) {
-        String suffix = "AppSetting";
-
-        String name = appsettingType.getSimpleName();
-        if (name.endsWith(suffix)) {
-            name = name.substring(0, name.length() - suffix.length());
-        }
-        return name;
-    }
-
+    /**
+     * Delete the app setting of the given type from the store.
+     *
+     * @param appsettingType the type of app setting to delete.
+     */
     public void delete(Class<? extends AppSetting> appsettingType) {
         AppSetting appSetting = get(appsettingType);
         store.delete(appSetting);
@@ -72,7 +75,7 @@ public class AppSettingManager {
     /**
      * Disables the app setting of the given type.
      *
-     * @param type
+     * @param type the type of app setting to disable.
      * @throws MissingAppSettingException if the app setting cannot be found in the store.
      */
     public void disable(Class<? extends AppSetting> type) {
@@ -85,9 +88,9 @@ public class AppSettingManager {
 
     /**
      * Get the app setting of the given type.
+     *
      * @param appsettingType
      * @return the app setting of the given appsettingType.
-     *
      * @throws MissingAppSettingException if the app setting cannot be found in the store.
      */
     public AppSetting get(Class<? extends AppSetting> appsettingType) {
@@ -95,6 +98,16 @@ public class AppSettingManager {
         return get(getAppSettingName(appsettingType));
     }
 
+    /**
+     * Get the app setting with the given name.</p>
+     * Remember, the name of the app setting is automatically set to the class name of the given app setting type,
+     * and if the name contains 'AppSetting' it is removed from the name. E.g., an app setting of the type
+     * 'DeletionIntervalAppSetting' will have the name 'DeletionInterval'.
+     *
+     * @param appsettingName
+     * @return
+     * @throws MissingAppSettingException if the app setting cannot be found in the store.
+     */
     public AppSetting get(String appsettingName) {
         log.debug("Getting app setting by name: {}", appsettingName);
         Optional<AppSetting> optional = store.find(appsettingName);
@@ -108,7 +121,8 @@ public class AppSettingManager {
     }
 
     /**
-     * Find alle app settings.
+     * Find all app settings.
+     *
      * @return a list of all app settings available, enabled or disabled.
      */
     public List<AppSetting> list() {
@@ -122,8 +136,8 @@ public class AppSettingManager {
 
     /**
      * Update the app setting's parameters.
-     * @param parameters the new parameters.
      *
+     * @param parameters the new parameters.
      * @throws MissingAppSettingException if the app setting cannot be found in the store.
      */
     public <T extends Parameters> void updateParameters(Class<? extends AppSetting> appsettingType, T parameters) {
@@ -132,5 +146,15 @@ public class AppSettingManager {
 
         appSetting.setParameters(parameters);
         store.save(appSetting);
+    }
+
+    private String getAppSettingName(Class<?> appsettingType) {
+        String suffix = "AppSetting";
+
+        String name = appsettingType.getSimpleName();
+        if (name.endsWith(suffix)) {
+            name = name.substring(0, name.length() - suffix.length());
+        }
+        return name;
     }
 }

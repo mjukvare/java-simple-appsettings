@@ -19,16 +19,14 @@ public interface SettingsStore {
      * Find an app setting by name.
      * @param name the name of the app setting.
      * @return the app setting if found, otherwise empty.
-     * @param <T> the type of the parameters.
      */
-    <T extends Parameters> Optional<AppSetting> find(String name);
+    Optional<AppSetting> find(String name);
 
     /**
      * Save an app setting.
      * @param appSetting the app setting to save.
-     * @param <T> the type of the parameters.
      */
-    <T extends Parameters> void save(AppSetting appSetting);
+    void save(AppSetting appSetting);
 
     /**
      * Delete an app setting.

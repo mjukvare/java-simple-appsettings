@@ -8,11 +8,6 @@ public abstract class AppSetting {
     private boolean enabled;
     private Parameters parameters;
 
-    private AppSetting() {
-        // An empty default constructor to make it easily
-        // integrate with e.g., Spring JPA.
-    }
-
     protected AppSetting(Parameters parameters, boolean enabled, String description) {
         name = this.getClass().getSimpleName();
         this.parameters = parameters;

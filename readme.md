@@ -1,8 +1,8 @@
 # Simple library app settings library
 
 This is an unambitious library for working with and storing app(lication) settings.
-An app setting has a name (identifier), is either on or off, and may have parameters–and that's it. There's nothing more
-to it, and there really shouldn't be.
+An app setting has a name (identifier), is either on or off, and may have parameters – and that's it.
+There's nothing more to it, and there really shouldn't be.
 
 ## Deploy to maven central
 You need gpg keys set up. If you don't have `gpg` installed, run `brew install gpg` (on MacOS).
