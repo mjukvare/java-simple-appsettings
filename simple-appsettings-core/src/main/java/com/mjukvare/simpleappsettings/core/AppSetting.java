@@ -44,6 +44,13 @@ public abstract class AppSetting {
         }
     }
 
+    /**
+     * Get the raw parameters for this app setting.
+     */
+    public Parameters getRawParameters() {
+        return parameters;
+    }
+
     void setName(String name) {
         this.name = name;
     }

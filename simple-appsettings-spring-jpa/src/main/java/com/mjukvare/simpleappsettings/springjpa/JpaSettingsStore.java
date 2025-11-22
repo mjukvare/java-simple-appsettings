@@ -88,6 +88,7 @@ public class JpaSettingsStore implements SettingsStore {
 
             return appSetting;
         } catch (Exception e) {
+            log.error("Failed to convert AppSettingEntity to AppSetting", e);
             throw new EntityConversionException(entity);
         }
     }

@@ -35,12 +35,12 @@ public class AppSettingManager {
 
         log.debug("Attempting to save app setting: {}", appSetting.getName());
 
-        if (store.find(appSetting.getName()).isPresent()) {
+        String appsettingName = getAppSettingName(appSetting.getClass());
+        if (store.find(appsettingName).isPresent()) {
             log.warn("App setting '{}' already exists in store", appSetting.getName());
             throw new AlreadyExistsException(appSetting);
         }
 
-        String appsettingName = getAppSettingName(appSetting.getClass());
         appSetting.setName(appsettingName);
 
         store.save(appSetting);
@@ -65,6 +65,7 @@ public class AppSettingManager {
      * @throws MissingAppSettingException if the app setting cannot be found in the store.
      */
     public void enable(Class<? extends AppSetting> appsettingType) {
+        log.debug("Enabling app setting: {}", appsettingType.getSimpleName());
         AppSetting appSetting = get(appsettingType);
 
         appSetting.setEnabled(true);
@@ -79,6 +80,7 @@ public class AppSettingManager {
      * @throws MissingAppSettingException if the app setting cannot be found in the store.
      */
     public void disable(Class<? extends AppSetting> type) {
+        log.debug("Disabling app setting: {}", type.getSimpleName());
         AppSetting appSetting = get(type);
 
         appSetting.setEnabled(false);

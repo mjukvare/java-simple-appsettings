@@ -19,5 +19,7 @@ spring:
 simple-appsettings:
   jpa:
     table-name: customsettings
-  controller:
-    base-path: /api/customsettings
+logging:
+  level:
+    org.springframework.web: INFO
+    com.mjukvare.simpleappsettings.core.AppSettingManager: TRACE

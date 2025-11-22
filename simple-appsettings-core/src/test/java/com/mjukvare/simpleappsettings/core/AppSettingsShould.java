@@ -8,7 +8,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 class AppSettingsShould {
 
     @Test
-    void beNamedAfterTheParameters() {
+    void beNamedAfterTheClass() {
         // Arrange
         TestParameters parameters = new TestParameters("test");
         var settings = new TestAppSetting(parameters, true, "test");
@@ -17,7 +17,7 @@ class AppSettingsShould {
         String result = settings.getName();
 
         // Assert
-        assertThat(result).isEqualTo("TestAppSetting");
+        assertThat(result).isEqualTo(TestAppSetting.class.getSimpleName());
     }
 
     @Test
@@ -31,6 +31,19 @@ class AppSettingsShould {
 
         // Assert
         assertThat(result.name()).isEqualTo("test");
+    }
+
+    @Test
+    void returnTheRawParameters() {
+        // Arrange
+        TestParameters parameters = new TestParameters("test");
+        var settings = new TestAppSetting(parameters, true, "test");
+
+        // Act
+        Parameters result = settings.getRawParameters();
+
+        // Assert
+        assertThat(result).isInstanceOf(TestParameters.class);
     }
 
 }

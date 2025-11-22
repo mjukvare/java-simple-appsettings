@@ -47,10 +47,7 @@ public class ParametersConverter implements AttributeConverter<Parameters, Strin
         }
 
         try {
-            // First, deserialize to get the type information
             ParametersWrapper wrapper = objectMapper.readValue(json, ParametersWrapper.class);
-
-            // Load the actual class
             Class<?> parameterClass = Class.forName(wrapper.type());
 
             // Deserialize the data to the correct type

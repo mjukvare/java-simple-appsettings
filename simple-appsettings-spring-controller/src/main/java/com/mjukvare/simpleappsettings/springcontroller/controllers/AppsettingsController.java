@@ -36,7 +36,12 @@ public class AppsettingsController {
     public ResponseEntity<ApiResponse<AppSettingItem>> getByName(@PathVariable("appsettingName") String appsettingName) {
         try {
             AppSetting appsettings = manager.get(appsettingName);
-            var item = new AppSettingItem(appsettings.getName(), appsettings.getDescription(), appsettings.isEnabled(), appsettings.getParameters());
+            var item = new AppSettingItem(
+                    appsettings.getName(),
+                    appsettings.getDescription(),
+                    appsettings.isEnabled(),
+                    appsettings.getParameters()
+            );
             return ResponseEntity.ok(new ApiResponse<>(item));
         } catch (MissingAppSettingException ex) {
             return ResponseEntity.of(notFound(appsettingName)).build();
