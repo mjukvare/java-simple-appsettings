@@ -15,6 +15,10 @@ import java.util.Optional;
 public class AppSettingManager {
     private static final Logger log = LoggerFactory.getLogger(AppSettingManager.class);
 
+    /**
+     * Create a new AppSettingManager with the given store.
+     * @param store the store to use for persistence.
+     */
     public AppSettingManager(SettingsStore store) {
         this.store = store;
         log.debug("AppSettingsManager initialized with store: {}", store.getClass().getSimpleName());
@@ -23,9 +27,11 @@ public class AppSettingManager {
     private final SettingsStore store;
 
     /**
-     * Save the given app setting to the store.<p/>
+     * Save the given app setting to the store.
+     * <p>
      * The app setting's name is automatically set to the class name of the given app setting type.
-     * If the name contains 'AppSetting' it is removed from the name.<p/>
+     * If the name contains 'AppSetting' it is removed from the name.
+     * </p>
      *
      * @param appSetting the new app setting.
      * @throws AlreadyExistsException if the app setting already exists in the store.
@@ -61,7 +67,7 @@ public class AppSettingManager {
     /**
      * Enables the app setting of the given type.
      *
-     * @param appsettingType
+     * @param appsettingType the type of app setting to enable.
      * @throws MissingAppSettingException if the app setting cannot be found in the store.
      */
     public void enable(Class<? extends AppSetting> appsettingType) {
@@ -91,7 +97,7 @@ public class AppSettingManager {
     /**
      * Get the app setting of the given type.
      *
-     * @param appsettingType
+     * @param appsettingType the type of app setting to get.
      * @return the app setting of the given appsettingType.
      * @throws MissingAppSettingException if the app setting cannot be found in the store.
      */
@@ -101,13 +107,15 @@ public class AppSettingManager {
     }
 
     /**
-     * Get the app setting with the given name.</p>
+     * Get the app setting with the given name.
+     * <p>
      * Remember, the name of the app setting is automatically set to the class name of the given app setting type,
      * and if the name contains 'AppSetting' it is removed from the name. E.g., an app setting of the type
      * 'DeletionIntervalAppSetting' will have the name 'DeletionInterval'.
+     * </p>
      *
-     * @param appsettingName
-     * @return
+     * @param appsettingName the name of the app setting to get.
+     * @return the app setting with the given name.
      * @throws MissingAppSettingException if the app setting cannot be found in the store.
      */
     public AppSetting get(String appsettingName) {
@@ -131,6 +139,11 @@ public class AppSettingManager {
         return store.findAll();
     }
 
+    /**
+     * Check if the app setting of the given type is enabled.
+     * @param appsettingType the type of app setting to check.
+     * @return true if the app setting is enabled, false otherwise.
+     */
     public boolean isEnabled(Class<? extends AppSetting> appsettingType) {
         AppSetting appSetting = get(appsettingType);
         return appSetting.isEnabled();

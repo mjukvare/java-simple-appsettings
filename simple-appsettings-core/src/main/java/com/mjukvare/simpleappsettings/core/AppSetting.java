@@ -2,12 +2,21 @@ package com.mjukvare.simpleappsettings.core;
 
 import java.util.Objects;
 
+/**
+ * Base class for app settings.
+ */
 public abstract class AppSetting {
     private String name;
     private String description;
     private boolean enabled;
     private Parameters parameters;
 
+    /**
+     * Create a new app setting.
+     * @param parameters the parameters for this app setting.
+     * @param enabled whether this app setting is enabled.
+     * @param description a description for this app setting.
+     */
     protected AppSetting(Parameters parameters, boolean enabled, String description) {
         name = this.getClass().getSimpleName();
         this.parameters = parameters;
@@ -15,14 +24,23 @@ public abstract class AppSetting {
         this.description = description;
     }
 
+    /**
+     * @return the name of this app setting.
+     */
     public String getName() {
         return name;
     }
 
+    /**
+     * @return whether this app setting is enabled.
+     */
     public boolean isEnabled() {
         return enabled;
     }
 
+    /**
+     * @return a description for this app setting.
+     */
     public String getDescription() {
         return description;
     }
@@ -46,6 +64,7 @@ public abstract class AppSetting {
 
     /**
      * Get the raw parameters for this app setting.
+     * @return the raw parameters for this app setting.
      */
     public Parameters getRawParameters() {
         return parameters;
