@@ -37,8 +37,6 @@ public class AppSettingManager {
      * @throws AlreadyExistsException if the app setting already exists in the store.
      */
     public void save(AppSetting appSetting) {
-        if (appSetting.getParameters() == null) throw new IllegalArgumentException("parameters cannot be null");
-
         log.debug("Attempting to save app setting: {}", appSetting.getName());
 
         String appsettingName = getAppSettingName(appSetting.getClass());

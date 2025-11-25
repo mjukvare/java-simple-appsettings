@@ -2,7 +2,7 @@ package com.mjukvare.samplespringapp.controllers;
 
 import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
 import com.mjukvare.simpleappsettings.core.AppSettingManager;
-import com.mjukvare.simpleappsettings.core.NullParameters;
+import com.mjukvare.simpleappsettings.core.Parameters;
 import com.mjukvare.simpleappsettings.core.exceptions.AlreadyExistsException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -23,7 +23,8 @@ public class AppSettingsController {
 
     @PostMapping
     public ResponseEntity<Void> create() {
-        var appsetting = new FileIdAppSetting(true, "test");
+        var appsetting = new FileIdAppSetting();
+        appsetting.setParameters(new FileIdParameters("f1", "path"));
 
         try {
             manager.save(appsetting);
@@ -35,8 +36,5 @@ public class AppSettingsController {
     }
 }
 
-class FileIdAppSetting extends AbstractAppSetting {
-    public FileIdAppSetting(boolean enabled, String description) {
-        super(NullParameters.empty(), enabled, description);
-    }
-}
+class FileIdAppSetting extends AbstractAppSetting<FileIdParameters> { }
+record FileIdParameters(String fileId, String path) implements Parameters {}

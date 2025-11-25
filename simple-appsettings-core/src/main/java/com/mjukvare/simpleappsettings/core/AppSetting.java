@@ -46,13 +46,12 @@ public sealed interface AppSetting permits AbstractAppSetting {
     /**
      * Set the parameters for this app setting.
      * @param parameters the new parameters.
-     * @param <T> the type of parameters.
      */
-    <T extends Parameters> void setParameters(T parameters);
+    void setParameters(Parameters parameters);
 
     /**
      * Get the raw parameters for this app setting.
      * @return the raw parameters for this app setting.
      */
-    Object getRawParameters();
+    Parameters getRawParameters();
 }

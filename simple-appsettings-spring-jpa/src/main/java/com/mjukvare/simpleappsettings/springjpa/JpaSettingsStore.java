@@ -79,8 +79,7 @@ public class JpaSettingsStore implements SettingsStore {
     private AppSetting toAppSetting(AppSettingEntity entity) {
         try {
             Class<?> appSettingClass = Class.forName(entity.getType());
-
-            AbstractAppSetting appSetting = (AbstractAppSetting) objenesis.newInstance(appSettingClass);
+            AbstractAppSetting<?> appSetting = (AbstractAppSetting<?>) objenesis.newInstance(appSettingClass);
 
             setField(appSetting, "name", entity.getName());
             setField(appSetting, "description", entity.getDescription());
@@ -94,7 +93,7 @@ public class JpaSettingsStore implements SettingsStore {
         }
     }
 
-    private void setField(AbstractAppSetting appSetting, String fieldName, Object value) {
+    private void setField(AbstractAppSetting<?> appSetting, String fieldName, Object value) {
         Field field = ReflectionUtils.findField(AbstractAppSetting.class, fieldName);
         if (field != null) {
             ReflectionUtils.makeAccessible(field);
@@ -108,7 +107,7 @@ public class JpaSettingsStore implements SettingsStore {
                 appSetting.getDescription(),
                 appSetting.isEnabled(),
                 appSetting.getClass().getName(), // Store the fully qualified class name
-                appSetting.getParameters()
+                appSetting.getRawParameters()
         );
     }
 }

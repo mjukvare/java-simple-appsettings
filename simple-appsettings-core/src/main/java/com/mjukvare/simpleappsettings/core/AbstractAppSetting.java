@@ -7,24 +7,11 @@ import java.util.Objects;
 /**
  * Base class for app settings.
  */
-public abstract non-sealed class AbstractAppSetting implements AppSetting {
+public abstract non-sealed class AbstractAppSetting<T extends Parameters> implements AppSetting {
     private String name;
     private String description;
     private boolean enabled;
     private Parameters parameters;
-
-    /**
-     * Create a new app setting.
-     * @param parameters the parameters for this app setting.
-     * @param enabled whether this app setting is enabled.
-     * @param description a description for this app setting.
-     */
-    protected AbstractAppSetting(Parameters parameters, boolean enabled, String description) {
-        name = this.getClass().getSimpleName();
-        this.parameters = parameters;
-        this.enabled = enabled;
-        this.description = description;
-    }
 
     @Override
     public String getName() {
@@ -62,13 +49,12 @@ public abstract non-sealed class AbstractAppSetting implements AppSetting {
      * @throws IllegalArgumentException if the parameters cannot be converted to the expected type.
      */
     @Override
-    public <T extends Parameters> T getParameters() {
+    @SuppressWarnings("unchecked")
+    public T getParameters() {
         if (parameters == null) throw new NoParametersException(this);
 
         try {
-            @SuppressWarnings("unchecked")
-            T converted = (T) parameters;
-            return converted;
+            return (T) parameters;
         } catch (ClassCastException e) {
             throw new IllegalArgumentException("Parameters cannot be converted to the expected type", e);
         }
@@ -89,12 +75,16 @@ public abstract non-sealed class AbstractAppSetting implements AppSetting {
         this.name = name;
     }
 
-    void setDescription(String description) {
+    protected void setDescription(String description) {
         this.description = description;
     }
 
+    protected void setEnabled(boolean enabled) {
+        this.enabled = enabled;
+    }
+
     @Override
-    public <T extends Parameters> void setParameters(T parameters) {
+    public void setParameters(Parameters parameters) {
         this.parameters = Objects.requireNonNull(parameters, "parameters cannot be null");
     }
 
