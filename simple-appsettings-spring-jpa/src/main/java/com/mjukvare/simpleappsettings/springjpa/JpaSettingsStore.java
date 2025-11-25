@@ -1,5 +1,6 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
+import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
 import com.mjukvare.simpleappsettings.core.AppSetting;
 import com.mjukvare.simpleappsettings.core.SettingsStore;
 import com.mjukvare.simpleappsettings.springjpa.exceptions.EntityConversionException;
@@ -79,7 +80,7 @@ public class JpaSettingsStore implements SettingsStore {
         try {
             Class<?> appSettingClass = Class.forName(entity.getType());
 
-            AppSetting appSetting = (AppSetting) objenesis.newInstance(appSettingClass);
+            AbstractAppSetting appSetting = (AbstractAppSetting) objenesis.newInstance(appSettingClass);
 
             setField(appSetting, "name", entity.getName());
             setField(appSetting, "description", entity.getDescription());
@@ -93,8 +94,8 @@ public class JpaSettingsStore implements SettingsStore {
         }
     }
 
-    private void setField(AppSetting appSetting, String fieldName, Object value) {
-        Field field = ReflectionUtils.findField(AppSetting.class, fieldName);
+    private void setField(AbstractAppSetting appSetting, String fieldName, Object value) {
+        Field field = ReflectionUtils.findField(AbstractAppSetting.class, fieldName);
         if (field != null) {
             ReflectionUtils.makeAccessible(field);
             ReflectionUtils.setField(field, appSetting, value);

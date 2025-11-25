@@ -40,7 +40,7 @@ public class AppsettingsController {
                     appsettings.getName(),
                     appsettings.getDescription(),
                     appsettings.isEnabled(),
-                    appsettings.getParameters()
+                    appsettings.getRawParameters()
             );
             return ResponseEntity.ok(new ApiResponse<>(item));
         } catch (MissingAppSettingException ex) {

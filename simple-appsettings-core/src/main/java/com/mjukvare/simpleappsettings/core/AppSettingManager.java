@@ -74,7 +74,7 @@ public class AppSettingManager {
         log.debug("Enabling app setting: {}", appsettingType.getSimpleName());
         AppSetting appSetting = get(appsettingType);
 
-        appSetting.setEnabled(true);
+        appSetting.enable();
         store.save(appSetting);
         log.info("Enabled app setting: {}", appSetting.getName());
     }
@@ -89,7 +89,7 @@ public class AppSettingManager {
         log.debug("Disabling app setting: {}", type.getSimpleName());
         AppSetting appSetting = get(type);
 
-        appSetting.setEnabled(false);
+        appSetting.disable();
         store.save(appSetting);
         log.info("Disabled app setting: {}", appSetting.getName());
     }

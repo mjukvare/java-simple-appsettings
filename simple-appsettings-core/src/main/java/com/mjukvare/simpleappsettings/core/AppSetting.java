@@ -1,90 +1,58 @@
 package com.mjukvare.simpleappsettings.core;
 
-import java.util.Objects;
+import com.mjukvare.simpleappsettings.core.exceptions.NoParametersException;
 
-/**
- * Base class for app settings.
- */
-public abstract class AppSetting {
-    private String name;
-    private String description;
-    private boolean enabled;
-    private Parameters parameters;
-
-    /**
-     * Create a new app setting.
-     * @param parameters the parameters for this app setting.
-     * @param enabled whether this app setting is enabled.
-     * @param description a description for this app setting.
-     */
-    protected AppSetting(Parameters parameters, boolean enabled, String description) {
-        name = this.getClass().getSimpleName();
-        this.parameters = parameters;
-        this.enabled = enabled;
-        this.description = description;
-    }
-
+public sealed interface AppSetting permits AbstractAppSetting {
     /**
      * @return the name of this app setting.
      */
-    public String getName() {
-        return name;
-    }
+    String getName();
 
     /**
-     * @return whether this app setting is enabled.
+     * Set the name of this app setting.
+     * @param name the new name of this app setting.
      */
-    public boolean isEnabled() {
-        return enabled;
-    }
+    void setName(String name);
 
     /**
      * @return a description for this app setting.
      */
-    public String getDescription() {
-        return description;
-    }
+    String getDescription();
 
     /**
-     * Get the parameters for this app setting.
+     * @return true if this app setting is enabled, false otherwise.
+     */
+    boolean isEnabled();
+
+    /**
+     * Enable this app setting.
+     */
+    void enable();
+
+    /**
+     * Disable this app setting.
+     */
+    void disable();
+
+    /**
+     * Get the parameters for this app setting in the requested type.
      *
      * @return the parameters for this app setting.
-     * @throws IllegalArgumentException if the parameters cannot be converted to the expected type.
-     * @param <T> the expected type of the parameters.
+     * @param <T> the type of parameters.
+     * @throws NoParametersException may throw this exception if the app setting does not have parameters.
      */
-    public <T extends Parameters> T getParameters() {
-        try {
-            @SuppressWarnings("unchecked")
-            T converted = (T) parameters;
-            return converted;
-        } catch (ClassCastException e) {
-            throw new IllegalArgumentException("Parameters cannot be converted to the expected type", e);
-        }
-    }
+    <T extends Parameters> T getParameters();
+
+    /**
+     * Set the parameters for this app setting.
+     * @param parameters the new parameters.
+     * @param <T> the type of parameters.
+     */
+    <T extends Parameters> void setParameters(T parameters);
 
     /**
      * Get the raw parameters for this app setting.
      * @return the raw parameters for this app setting.
      */
-    public Parameters getRawParameters() {
-        return parameters;
-    }
-
-    void setName(String name) {
-        this.name = name;
-    }
-
-    void setEnabled(boolean isEnabled) {
-        this.enabled = isEnabled;
-    }
-
-    void setDescription(String description) {
-        this.description = description;
-    }
-
-    <T extends Parameters> void setParameters(T parameters) {
-        this.parameters = Objects.requireNonNull(parameters, "parameters cannot be null");
-    }
-
+    Object getRawParameters();
 }
-

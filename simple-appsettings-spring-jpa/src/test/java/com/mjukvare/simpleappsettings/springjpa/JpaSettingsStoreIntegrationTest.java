@@ -1,5 +1,6 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
+import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
 import com.mjukvare.simpleappsettings.core.AppSetting;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +32,7 @@ class JpaSettingsStoreIntegrationTest implements PostgresContainer {
     void shouldSaveAndRetrieveAppSetting() {
         // Arrange
         TestParameters params = new TestParameters("test-name", 42);
-        AppSetting setting = new TestAppSetting(params, true, "Test description");
+        AbstractAppSetting setting = new TestAppSetting(params, true, "Test description");
 
         // Act
         settingsStore.save(setting);
@@ -52,11 +53,11 @@ class JpaSettingsStoreIntegrationTest implements PostgresContainer {
     void shouldUpdateExistingAppSetting() {
         // Arrange
         TestParameters params1 = new TestParameters("initial", 10);
-        AppSetting setting1 = new TestAppSetting(params1, true, "Initial");
+        AbstractAppSetting setting1 = new TestAppSetting(params1, true, "Initial");
         settingsStore.save(setting1);
 
         TestParameters params2 = new TestParameters("updated", 20);
-        AppSetting setting2 = new TestAppSetting(params2, false, "Updated");
+        AbstractAppSetting setting2 = new TestAppSetting(params2, false, "Updated");
 
         // Act
         settingsStore.save(setting2);
@@ -76,7 +77,7 @@ class JpaSettingsStoreIntegrationTest implements PostgresContainer {
     void shouldDeleteAppSetting() {
         // Arrange
         TestParameters params = new TestParameters("to-delete", 99);
-        AppSetting setting = new TestAppSetting(params, true, "Will be deleted");
+        AbstractAppSetting setting = new TestAppSetting(params, true, "Will be deleted");
         settingsStore.save(setting);
 
         // Act
@@ -99,7 +100,7 @@ class JpaSettingsStoreIntegrationTest implements PostgresContainer {
     void shouldHandleNullDescription() {
         // Arrange
         TestParameters params = new TestParameters("no-desc", 5);
-        AppSetting setting = new TestAppSetting(params, true, null);
+        AbstractAppSetting setting = new TestAppSetting(params, true, null);
 
         // Act
         settingsStore.save(setting);

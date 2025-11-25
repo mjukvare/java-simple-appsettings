@@ -3,7 +3,7 @@ CREATE TABLE customsettings (
     description TEXT,
     enabled BOOLEAN NOT NULL,
     type TEXT NOT NULL,
-    parameters JSONB NOT NULL
+    parameters JSONB
 );
 
 CREATE TABLE demo_records (

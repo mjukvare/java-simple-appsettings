@@ -8,7 +8,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
-class AppSettingManagerShould {
+class AbstractAppSettingManagerShould {
 
     @Test
     void storeNewAppSetting() {
@@ -98,7 +98,7 @@ class AppSettingManagerShould {
         // Arrange
         SettingsStore store = mock(SettingsStore.class);
         TestParameters parameters = new TestParameters("test");
-        AppSetting appSetting = new TestAppSetting(parameters, true, "");
+        AbstractAppSetting appSetting = new TestAppSetting(parameters, true, "");
         doReturn(Optional.of(appSetting)).when(store).find("Test");
 
         var sut = new AppSettingManager(store);

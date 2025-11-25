@@ -1,6 +1,6 @@
 package com.mjukvare.simpleappsettings.springcontroller.controllers;
 
-import com.mjukvare.simpleappsettings.core.AppSetting;
+import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
 import com.mjukvare.simpleappsettings.core.AppSettingManager;
 import com.mjukvare.simpleappsettings.core.NullParameters;
 import org.junit.jupiter.api.Test;
@@ -32,7 +32,7 @@ class AppsettingsControllerCustomPathTest {
     @Test
     void shouldRespondOnCustomBasePath() throws Exception {
         // Arrange
-        AppSetting setting1 = new TestFeature(true, "Custom path feature");
+        AbstractAppSetting setting1 = new TestFeature(true, "Custom path feature");
         when(appSettingManager.list()).thenReturn(List.of(setting1));
 
         // Act & Assert - custom path should work
@@ -49,7 +49,7 @@ class AppsettingsControllerCustomPathTest {
                 .andExpect(status().isNotFound());
     }
 
-    private static class TestFeature extends AppSetting {
+    private static class TestFeature extends AbstractAppSetting {
         public TestFeature(boolean enabled, String description) {
             super(NullParameters.empty(), enabled, description);
         }

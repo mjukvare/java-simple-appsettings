@@ -1,8 +1,6 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mjukvare.simpleappsettings.springjpa.AppSettingRepository;
-import com.mjukvare.simpleappsettings.springjpa.JpaSettingsStore;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
 

@@ -1,6 +1,6 @@
 package com.mjukvare.samplespringapp.controllers;
 
-import com.mjukvare.simpleappsettings.core.AppSetting;
+import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
 import com.mjukvare.simpleappsettings.core.AppSettingManager;
 import com.mjukvare.simpleappsettings.core.NullParameters;
 import com.mjukvare.simpleappsettings.core.exceptions.AlreadyExistsException;
@@ -35,7 +35,7 @@ public class AppSettingsController {
     }
 }
 
-class FileIdAppSetting extends AppSetting {
+class FileIdAppSetting extends AbstractAppSetting {
     public FileIdAppSetting(boolean enabled, String description) {
         super(NullParameters.empty(), enabled, description);
     }

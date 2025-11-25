@@ -1,6 +1,6 @@
 package com.mjukvare.simpleappsettings.springcontroller.controllers;
 
-import com.mjukvare.simpleappsettings.core.AppSetting;
+import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
 import com.mjukvare.simpleappsettings.core.AppSettingManager;
 import com.mjukvare.simpleappsettings.core.NullParameters;
 import com.mjukvare.simpleappsettings.core.exceptions.MissingAppSettingException;
@@ -32,8 +32,8 @@ class AppsettingsControllerTest {
     @Test
     void shouldReturnListOfAppSettingsWithNameAndEnabled() throws Exception {
         // Arrange
-        AppSetting setting1 = new Feature1(true, "First feature");
-        AppSetting setting2 = new Feature2(false, "Second feature");
+        AbstractAppSetting setting1 = new Feature1(true, "First feature");
+        AbstractAppSetting setting2 = new Feature2(false, "Second feature");
         when(appSettingManager.list()).thenReturn(List.of(setting1, setting2));
 
         // Act & Assert
@@ -61,7 +61,7 @@ class AppsettingsControllerTest {
     @Test
     void shouldReturnAppSettingByName() throws Exception {
         // Arrange
-        AppSetting setting = new Feature1(true, "Test feature");
+        AbstractAppSetting setting = new Feature1(true, "Test feature");
         when(appSettingManager.get("Feature1")).thenReturn(setting);
 
         // Act & Assert
@@ -89,7 +89,7 @@ class AppsettingsControllerTest {
     @Test
     void shouldEnableAppSetting() throws Exception {
         // Arrange
-        AppSetting setting = new Feature1(false, "Test feature");
+        AbstractAppSetting setting = new Feature1(false, "Test feature");
         when(appSettingManager.get("Feature1")).thenReturn(setting);
         doNothing().when(appSettingManager).enable(any());
 
@@ -115,7 +115,7 @@ class AppsettingsControllerTest {
     @Test
     void shouldDisableAppSetting() throws Exception {
         // Arrange
-        AppSetting setting = new Feature1(true, "Test feature");
+        AbstractAppSetting setting = new Feature1(true, "Test feature");
         when(appSettingManager.get("Feature1")).thenReturn(setting);
         doNothing().when(appSettingManager).disable(any());
 
@@ -138,13 +138,13 @@ class AppsettingsControllerTest {
                 .andExpect(jsonPath("$.title", is("App setting not found")));
     }
 
-    private static class Feature1 extends AppSetting {
+    private static class Feature1 extends AbstractAppSetting {
         public Feature1(boolean enabled, String description) {
             super(NullParameters.empty(), enabled, description);
         }
     }
 
-    private static class Feature2 extends AppSetting {
+    private static class Feature2 extends AbstractAppSetting {
         public Feature2(boolean enabled, String description) {
             super(NullParameters.empty(), enabled, description);
         }

@@ -4,6 +4,11 @@ This is an unambitious library for working with and storing app(lication) settin
 An app setting has a name (identifier), is either on or off, and may have parameters – and that's it.
 There's nothing more to it, and there really shouldn't be.
 
+There are three libraries in this repo:
+- [core library](#simple-appsettings-core-library)
+- [spring JPA library](#simple-appsettings-spring-jpa-library)
+- [spring controller library](#simple-appsettings-spring-controller-library)
+
 ## Simple appsettings core library
 
 The core library provides the basic functionality for working with app settings. This library is agnostic to the
@@ -12,14 +17,13 @@ underlying storage mechanism and framework.
 The primary entry point to working with app settings is the `AppSettingManager` class, which handle the lifecycle of
 the app settings.
 
-The abstract `AppSetting` class provide the base functionality for app settings. Any app setting must extend this class.
+The abstract `AbstractAppSetting` class provide the base functionality for app settings. Any app setting must extend this class.
 Each app setting must take a `parameter` object - which may be a `NullParameter` if the app setting doesn't require any
 parameters.
 
 ```java
 // Example App Setting
-
-public class MyAppSetting extends AppSetting {
+public class MyAppSetting extends AbstractAppSetting {
     public TestAppSetting(MyParameters parameters, boolean enabled, String description) {
         super(parameters, enabled, description);
     }
@@ -27,7 +31,7 @@ public class MyAppSetting extends AppSetting {
 
 // Example usage
 var manager = new AppSettingManager(store); // store is an implementation of SettingsStore
-MyAppSetting setting = manager.get(MyAppSetting.class);
+AppSetting setting = manager.get(MyAppSetting.class);
 MyParameters = setting.getParameters();
 ```
 
@@ -54,17 +58,19 @@ CREATE TABLE appsettings (
     description TEXT,
     enabled BOOLEAN NOT NULL,
     type TEXT NOT NULL,
-    parameters JSONB NOT NULL
+    parameters JSONB
 );
 ```
 
-## Simple apppsettings spring controller library
+`type` is the fully qualified java class name of the app setting.
+
+## Simple appsettings spring controller library
 
 This library provides a simple controller for retrieving and disabling/enabling app settings.
 
 ### Controller endpoints
 
-By default, the endpoinds are available at `/api/appsettings`. This path is configurable through spring configuration.
+By default, the endpoints are available at `/api/appsettings`. This path is configurable through spring configuration.
 
 ```yaml
 simple-appsettings:
