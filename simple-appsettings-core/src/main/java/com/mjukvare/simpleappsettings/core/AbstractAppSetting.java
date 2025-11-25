@@ -13,6 +13,10 @@ public abstract non-sealed class AbstractAppSetting<T extends Parameters> implem
     private boolean enabled;
     private Parameters parameters;
 
+    protected AbstractAppSetting() {
+        this.name = this.getClass().getSimpleName();
+    }
+
     @Override
     public String getName() {
         return name;

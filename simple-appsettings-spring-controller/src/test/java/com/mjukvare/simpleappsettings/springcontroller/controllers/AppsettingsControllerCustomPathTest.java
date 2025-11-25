@@ -32,7 +32,7 @@ class AppsettingsControllerCustomPathTest {
     @Test
     void shouldRespondOnCustomBasePath() throws Exception {
         // Arrange
-        AbstractAppSetting setting1 = new TestFeature(true, "Custom path feature");
+        AbstractAppSetting<NullParameters> setting1 = new TestFeature(true, "Custom path feature");
         when(appSettingManager.list()).thenReturn(List.of(setting1));
 
         // Act & Assert - custom path should work
@@ -49,9 +49,10 @@ class AppsettingsControllerCustomPathTest {
                 .andExpect(status().isNotFound());
     }
 
-    private static class TestFeature extends AbstractAppSetting {
+    private static class TestFeature extends AbstractAppSetting<NullParameters> {
         public TestFeature(boolean enabled, String description) {
-            super(NullParameters.empty(), enabled, description);
+            this.setEnabled(enabled);
+            this.setDescription(description);
         }
     }
 }

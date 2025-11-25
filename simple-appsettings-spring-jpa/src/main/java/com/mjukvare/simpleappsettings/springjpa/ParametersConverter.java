@@ -29,7 +29,7 @@ public class ParametersConverter implements AttributeConverter<Parameters, Strin
         }
 
         try {
-            // Create a wrapper to store both the type and the data
+            // Create a wrapper to store both the javaType and the value
             ParametersWrapper wrapper = new ParametersWrapper(
                 parameters.getClass().getName(),
                 parameters
@@ -48,17 +48,17 @@ public class ParametersConverter implements AttributeConverter<Parameters, Strin
 
         try {
             ParametersWrapper wrapper = objectMapper.readValue(json, ParametersWrapper.class);
-            Class<?> parameterClass = Class.forName(wrapper.type());
+            Class<?> parameterClass = Class.forName(wrapper.javaType());
 
-            // Deserialize the data to the correct type
-            return (Parameters) objectMapper.convertValue(wrapper.data(), parameterClass);
+            // Deserialize the value to the correct javaType
+            return (Parameters) objectMapper.convertValue(wrapper.value(), parameterClass);
         } catch (JsonProcessingException | ClassNotFoundException e) {
             throw new IllegalArgumentException("Failed to deserialize Parameters from JSON", e);
         }
     }
 
     /**
-     * Internal wrapper to store type information with the serialized data
+     * Internal wrapper to store javaType information with the serialized value
      */
-    private record ParametersWrapper(String type, Object data) {}
+    private record ParametersWrapper(String javaType, Object value) {}
 }
