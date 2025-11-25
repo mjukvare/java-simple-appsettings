@@ -22,12 +22,9 @@ Each app setting must take a `parameter` object - which may be a `NullParameter`
 parameters.
 
 ```java
-// Example App Setting
-public class MyAppSetting extends AbstractAppSetting {
-    public TestAppSetting(MyParameters parameters, boolean enabled, String description) {
-        super(parameters, enabled, description);
-    }
-}
+// Example App Setting with parameters
+public record MyParameters(String myParameter) implements Parameter {}
+public class MyAppSetting extends AbstractAppSetting<MyParameters> {}
 
 // Example usage
 var manager = new AppSettingManager(store); // store is an implementation of SettingsStore
