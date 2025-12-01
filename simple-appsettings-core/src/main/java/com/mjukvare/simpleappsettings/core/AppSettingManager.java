@@ -1,6 +1,7 @@
 
 package com.mjukvare.simpleappsettings.core;
 
+import com.mjukvare.simpleappsettings.core.events.*;
 import com.mjukvare.simpleappsettings.core.exceptions.AlreadyExistsException;
 import com.mjukvare.simpleappsettings.core.exceptions.MissingAppSettingException;
 import org.slf4j.Logger;
@@ -14,6 +15,7 @@ import java.util.Optional;
  */
 public class AppSettingManager {
     private static final Logger log = LoggerFactory.getLogger(AppSettingManager.class);
+    private AppSettingEvents events = new AppSettingEvents();
 
     /**
      * Create a new AppSettingManager with the given store.
@@ -25,6 +27,14 @@ public class AppSettingManager {
     }
 
     private final SettingsStore store;
+
+    /**
+     * Set the events to use for app setting events.
+     * @param events the events to use.
+     */
+    public void setEvents(AppSettingEvents events) {
+        this.events = events != null ? events : new AppSettingEvents();
+    }
 
     /**
      * Save the given app setting to the store.
@@ -49,6 +59,8 @@ public class AppSettingManager {
 
         store.save(appSetting);
         log.info("Saved app setting: {} (enabled: {})", appSetting.getName(), appSetting.isEnabled());
+
+        events.invokeCreated(new OnCreatedContext(appSetting));
     }
 
     /**
@@ -60,6 +72,7 @@ public class AppSettingManager {
         AppSetting appSetting = get(appsettingType);
         store.delete(appSetting);
         log.info("Deleted app setting: {}", appSetting.getName());
+        events.invokeDeleted(new OnDeletedContext(appSetting));
     }
 
     /**
@@ -75,6 +88,7 @@ public class AppSettingManager {
         appSetting.enable();
         store.save(appSetting);
         log.info("Enabled app setting: {}", appSetting.getName());
+        events.invokeEnabled(new OnEnabledContext(appSetting));
     }
 
     /**
@@ -90,6 +104,7 @@ public class AppSettingManager {
         appSetting.disable();
         store.save(appSetting);
         log.info("Disabled app setting: {}", appSetting.getName());
+        events.invokeDisabled(new OnDisabledContext(appSetting));
     }
 
     /**
@@ -159,6 +174,7 @@ public class AppSettingManager {
 
         appSetting.setParameters(parameters);
         store.save(appSetting);
+        events.invokeParametersUpdated(new OnParametersUpdatedContext(appSetting));
     }
 
     private String getAppSettingName(Class<?> appsettingType) {
