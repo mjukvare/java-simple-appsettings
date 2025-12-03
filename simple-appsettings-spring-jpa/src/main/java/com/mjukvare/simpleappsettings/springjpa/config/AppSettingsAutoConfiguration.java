@@ -56,6 +56,7 @@ public class AppSettingsAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean(name = "appSettingsNamingStrategyCustomizer")
+    @ConditionalOnClass(name = "org.hibernate.boot.model.naming.PhysicalNamingStrategy")
     public HibernatePropertiesCustomizer appSettingsNamingStrategyCustomizer(AppSettingsProperties properties) {
         return hibernateProperties -> {
             // Create our custom naming strategy with the configured table name
