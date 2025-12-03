@@ -22,4 +22,4 @@ simple-appsettings:
 logging:
   level:
     org.springframework.web: INFO
-    com.mjukvare.simpleappsettings.core.AppSettingManager: TRACE
+    com.mjukvare.simpleappsettings.core.DefaultAppSettingManager: TRACE

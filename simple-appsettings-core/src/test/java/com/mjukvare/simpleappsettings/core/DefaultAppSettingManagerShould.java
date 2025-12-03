@@ -8,13 +8,13 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.*;
 
-class AbstractAppSettingManagerShould {
+class DefaultAppSettingManagerShould {
 
     @Test
     void storeNewAppSetting() {
         // Arrange
         SettingsStore store = mock(SettingsStore.class);
-        var sut = new AppSettingManager(store);
+        var sut = new DefaultAppSettingManager(store);
 
         var parameters = new TestParameters("test");
         var appSetting = new TestAppSetting(parameters, true, "description");
@@ -29,7 +29,7 @@ class AbstractAppSettingManagerShould {
     @Test
     void removeAppSettingFromName() {
         SettingsStore store = mock(SettingsStore.class);
-        var sut = new AppSettingManager(store);
+        var sut = new DefaultAppSettingManager(store);
 
         var parameters = new TestParameters("test");
         var appSetting = new TestAppSetting(parameters, true, "description");
@@ -49,7 +49,7 @@ class AbstractAppSettingManagerShould {
         SettingsStore store = mock(SettingsStore.class);
         doReturn(Optional.of(appSetting)).when(store).find("Test");
 
-        var sut = new AppSettingManager(store);
+        var sut = new DefaultAppSettingManager(store);
 
         // Act
         sut.enable(TestAppSetting.class);
@@ -66,7 +66,7 @@ class AbstractAppSettingManagerShould {
 
         SettingsStore store = mock(SettingsStore.class);
         doReturn(Optional.of(appSetting)).when(store).find("Test");
-        var sut = new AppSettingManager(store);
+        var sut = new DefaultAppSettingManager(store);
 
         // Act
         boolean result = sut.isEnabled(TestAppSetting.class);
@@ -83,7 +83,7 @@ class AbstractAppSettingManagerShould {
         SettingsStore store = mock(SettingsStore.class);
         doReturn(Optional.of(appSetting)).when(store).find("Test");
 
-        var sut = new AppSettingManager(store);
+        var sut = new DefaultAppSettingManager(store);
         TestParameters newParameters = new TestParameters("test2");
 
         // Act
@@ -101,7 +101,7 @@ class AbstractAppSettingManagerShould {
         AbstractAppSetting appSetting = new TestAppSetting(parameters, true, "");
         doReturn(Optional.of(appSetting)).when(store).find("Test");
 
-        var sut = new AppSettingManager(store);
+        var sut = new DefaultAppSettingManager(store);
 
         // Act
         sut.delete(TestAppSetting.class);

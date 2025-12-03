@@ -60,7 +60,7 @@ logging:
 logging:
   level:
     # Only log AppSettingsManager operations
-    com.mjukvare.simpleappsettings.core.AppSettingManager: DEBUG
+    com.mjukvare.simpleappsettings.core.DefaultAppSettingManager: DEBUG
 
     # Only log JPA database operations
     com.mjukvare.simpleappsettings.springjpa.JpaSettingsStore: TRACE
