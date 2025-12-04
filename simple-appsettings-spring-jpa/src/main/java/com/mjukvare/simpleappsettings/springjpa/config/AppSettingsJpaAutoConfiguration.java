@@ -32,7 +32,7 @@ import org.springframework.context.annotation.ComponentScan;
 @ConditionalOnClass({DefaultAppSettingManager.class, AppSettingRepository.class})
 @EnableConfigurationProperties(AppSettingsProperties.class)
 @ComponentScan(basePackages = "com.mjukvare.simpleappsettings.springjpa")
-public class AppSettingsAutoConfiguration {
+public class AppSettingsJpaAutoConfiguration {
 
     /**
      * Creates the AppSettingsManager bean if not already present.
@@ -40,7 +40,7 @@ public class AppSettingsAutoConfiguration {
      */
     @Bean
     @ConditionalOnMissingBean
-    public AppSettingManager appSettingsManager(JpaSettingsStore jpaSettingsStore) {
+    public AppSettingManager appSettingsManager(SettingsStore jpaSettingsStore) {
         return new DefaultAppSettingManager(jpaSettingsStore);
     }
 

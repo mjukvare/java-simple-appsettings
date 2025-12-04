@@ -1,1 +1,1 @@
-com.mjukvare.simpleappsettings.springjpa.config.AppSettingsAutoConfiguration
+com.mjukvare.simpleappsettings.springjpa.config.AppSettingsJpaAutoConfiguration

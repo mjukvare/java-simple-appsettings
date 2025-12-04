@@ -1,7 +1,7 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
 import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
-import com.mjukvare.simpleappsettings.springjpa.config.AppSettingsAutoConfiguration;
+import com.mjukvare.simpleappsettings.springjpa.config.AppSettingsJpaAutoConfiguration;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,7 +19,7 @@ class CustomTableNameTest implements PostgresContainer {
     @Nested
     @DataJpaTest
     @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-    @Import({TestConfig.class, AppSettingsAutoConfiguration.class})
+    @Import({TestConfig.class, AppSettingsJpaAutoConfiguration.class})
     @TestPropertySource(properties = {
             "simple-appsettings.jpa.table-name=custom_table"
     })
@@ -49,7 +49,7 @@ class CustomTableNameTest implements PostgresContainer {
     @Nested
     @DataJpaTest
     @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-    @Import({TestConfig.class, AppSettingsAutoConfiguration.class})
+    @Import({TestConfig.class, AppSettingsJpaAutoConfiguration.class})
     class WithDefaultTableName {
 
         @Autowired
