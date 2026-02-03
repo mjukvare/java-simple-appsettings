@@ -25,10 +25,8 @@ public class AppsettingsController {
     @GetMapping
     public ResponseEntity<ApiListResponse<AppSettingStatusItem>> get() {
         List<AppSettingStatusItem> appsettings = manager.list().stream()
-                .map(as -> new AppSettingStatusItem(
-                        as.getName(),
-                        as.isEnabled())
-                ).toList();
+                .map(as -> new AppSettingStatusItem(as.getName()))
+                .toList();
         return ResponseEntity.ok(new ApiListResponse<>(appsettings));
     }
 
@@ -39,34 +37,9 @@ public class AppsettingsController {
             var item = new AppSettingItem(
                     appsettings.getName(),
                     appsettings.getDescription(),
-                    appsettings.isEnabled(),
                     appsettings.getRawParameters()
             );
             return ResponseEntity.ok(new ApiResponse<>(item));
-        } catch (MissingAppSettingException ex) {
-            return ResponseEntity.of(notFound(appsettingName)).build();
-        }
-    }
-
-    @PatchMapping("{appsettingName}/enable")
-    public ResponseEntity<Void> enable(@PathVariable("appsettingName") String appsettingName) {
-        try {
-            AppSetting appsettings = manager.get(appsettingName);
-            manager.enable(appsettings.getClass());
-
-            return ResponseEntity.noContent().build();
-        } catch (MissingAppSettingException ex) {
-            return ResponseEntity.of(notFound(appsettingName)).build();
-        }
-    }
-
-    @PatchMapping("{appsettingName}/disable")
-    public ResponseEntity<Void> disable(@PathVariable("appsettingName") String appsettingName) {
-        try {
-            AppSetting appsettings = manager.get(appsettingName);
-            manager.disable(appsettings.getClass());
-
-            return ResponseEntity.noContent().build();
         } catch (MissingAppSettingException ex) {
             return ResponseEntity.of(notFound(appsettingName)).build();
         }

@@ -20,9 +20,6 @@ public class AppSettingEntity {
     @Column(name = "description")
     private String description;
 
-    @Column(name = "enabled", nullable = false)
-    private boolean enabled;
-
     @Column(name = "type", nullable = false)
     private String type;
 
@@ -35,10 +32,9 @@ public class AppSettingEntity {
         // JPA requires a no-arg constructor
     }
 
-    public AppSettingEntity(String name, String description, boolean enabled, String type, Parameters parameters) {
+    public AppSettingEntity(String name, String description, String type, Parameters parameters) {
         this.name = name;
         this.description = description;
-        this.enabled = enabled;
         this.type = type;
         this.parameters = parameters;
     }
@@ -57,14 +53,6 @@ public class AppSettingEntity {
 
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public boolean isEnabled() {
-        return enabled;
-    }
-
-    public void setEnabled(boolean enabled) {
-        this.enabled = enabled;
     }
 
     public Parameters getParameters() {

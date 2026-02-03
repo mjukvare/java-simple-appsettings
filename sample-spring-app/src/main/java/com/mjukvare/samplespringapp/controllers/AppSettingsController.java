@@ -2,6 +2,7 @@ package com.mjukvare.samplespringapp.controllers;
 
 import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
 import com.mjukvare.simpleappsettings.core.AppSettingManager;
+import com.mjukvare.simpleappsettings.core.FeatureFlagParameters;
 import com.mjukvare.simpleappsettings.core.Parameters;
 import com.mjukvare.simpleappsettings.core.exceptions.AlreadyExistsException;
 import org.springframework.http.ResponseEntity;
@@ -34,7 +35,19 @@ public class AppSettingsController {
 
         return ResponseEntity.created(URI.create("/api/%s".formatted(appsetting.getName()))).build();
     }
+
+    @PostMapping("/feature-flag")
+    public ResponseEntity<Void> createFeatureFlag() {
+        var appsetting = new AllowThatFeature();
+        appsetting.setParameters(new FeatureFlagParameters(true));
+
+        manager.save(appsetting);
+
+        return ResponseEntity.created(URI.create("/api/%s".formatted(appsetting.getName()))).build();
+    }
 }
 
 class FileIdAppSetting extends AbstractAppSetting<FileIdParameters> { }
-record FileIdParameters(String fileId, String path) implements Parameters {}
+record FileIdParameters(String fileId, String path) implements Parameters { }
+
+class AllowThatFeature extends AbstractAppSetting<FeatureFlagParameters> { }

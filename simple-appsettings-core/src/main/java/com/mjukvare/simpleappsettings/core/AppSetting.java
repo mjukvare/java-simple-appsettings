@@ -20,21 +20,6 @@ public sealed interface AppSetting permits AbstractAppSetting {
     String getDescription();
 
     /**
-     * @return true if this app setting is enabled, false otherwise.
-     */
-    boolean isEnabled();
-
-    /**
-     * Enable this app setting.
-     */
-    void enable();
-
-    /**
-     * Disable this app setting.
-     */
-    void disable();
-
-    /**
      * Get the parameters for this app setting in the requested type.
      *
      * @return the parameters for this app setting.

@@ -10,7 +10,6 @@ import java.util.Objects;
 public abstract non-sealed class AbstractAppSetting<T extends Parameters> implements AppSetting {
     private String name;
     private String description;
-    private boolean enabled;
     private Parameters parameters;
 
     protected AbstractAppSetting() {
@@ -23,28 +22,10 @@ public abstract non-sealed class AbstractAppSetting<T extends Parameters> implem
     }
 
     /**
-     * @return whether this app setting is enabled.
-     */
-    @Override
-    public boolean isEnabled() {
-        return enabled;
-    }
-
-    /**
      * @return a description for this app setting.
      */
     public String getDescription() {
         return description;
-    }
-
-    @Override
-    public void enable() {
-        this.enabled = true;
-    }
-
-    @Override
-    public void disable() {
-        this.enabled = false;
     }
 
     /**
@@ -81,10 +62,6 @@ public abstract non-sealed class AbstractAppSetting<T extends Parameters> implem
 
     protected void setDescription(String description) {
         this.description = description;
-    }
-
-    protected void setEnabled(boolean enabled) {
-        this.enabled = enabled;
     }
 
     @Override

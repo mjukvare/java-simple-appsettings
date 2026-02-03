@@ -59,7 +59,7 @@ public class DefaultAppSettingManager implements AppSettingManager {
         appSetting.setName(appsettingName);
 
         store.save(appSetting);
-        log.info("Saved app setting: {} (enabled: {})", appSetting.getName(), appSetting.isEnabled());
+        log.info("Saved app setting: {}", appSetting.getName());
 
         events.invokeCreated(new OnCreatedContext(appSetting));
     }
@@ -73,34 +73,6 @@ public class DefaultAppSettingManager implements AppSettingManager {
         store.delete(appSetting);
         log.info("Deleted app setting: {}", appSetting.getName());
         events.invokeDeleted(new OnDeletedContext(appSetting));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void enable(Class<? extends AppSetting> appsettingType) {
-        log.debug("Enabling app setting: {}", appsettingType.getSimpleName());
-        AppSetting appSetting = get(appsettingType);
-
-        appSetting.enable();
-        store.save(appSetting);
-        log.info("Enabled app setting: {}", appSetting.getName());
-        events.invokeEnabled(new OnEnabledContext(appSetting));
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public void disable(Class<? extends AppSetting> type) {
-        log.debug("Disabling app setting: {}", type.getSimpleName());
-        AppSetting appSetting = get(type);
-
-        appSetting.disable();
-        store.save(appSetting);
-        log.info("Disabled app setting: {}", appSetting.getName());
-        events.invokeDisabled(new OnDisabledContext(appSetting));
     }
 
     /**
@@ -134,15 +106,6 @@ public class DefaultAppSettingManager implements AppSettingManager {
     @Override
     public List<AppSetting> list() {
         return store.findAll();
-    }
-
-    /**
-     * {@inheritDoc}
-     */
-    @Override
-    public boolean isEnabled(Class<? extends AppSetting> appsettingType) {
-        AppSetting appSetting = get(appsettingType);
-        return appSetting.isEnabled();
     }
 
     /**

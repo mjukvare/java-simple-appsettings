@@ -83,7 +83,6 @@ public class JpaSettingsStore implements SettingsStore {
 
             setField(appSetting, "name", entity.getName());
             setField(appSetting, "description", entity.getDescription());
-            setField(appSetting, "enabled", entity.isEnabled());
             setField(appSetting, "parameters", entity.getParameters());
 
             return appSetting;
@@ -105,7 +104,6 @@ public class JpaSettingsStore implements SettingsStore {
         return new AppSettingEntity(
                 appSetting.getName(),
                 appSetting.getDescription(),
-                appSetting.isEnabled(),
                 appSetting.getClass().getName(), // Store the fully qualified class name
                 appSetting.getRawParameters()
         );

@@ -1,0 +1,13 @@
+
+### Create new app setting
+POST http://localhost:8080/api/appsettings
+
+### Create new app setting
+POST http://localhost:8080/api/appsettings/feature-flag
+
+
+### Get list
+GET http://localhost:8080/api/appsettings
+
+### Get item
+GET http://localhost:8080/api/appsettings/AllowThatFeature

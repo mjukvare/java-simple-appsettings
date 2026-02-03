@@ -29,22 +29,6 @@ public interface AppSettingManager {
     void delete(Class<? extends AppSetting> appsettingType);
 
     /**
-     * Enables the app setting of the given type.
-     *
-     * @param appsettingType the type of app setting to enable.
-     * @throws MissingAppSettingException if the app setting cannot be found in the store.
-     */
-    void enable(Class<? extends AppSetting> appsettingType);
-
-    /**
-     * Disables the app setting of the given type.
-     *
-     * @param type the type of app setting to disable.
-     * @throws MissingAppSettingException if the app setting cannot be found in the store.
-     */
-    void disable(Class<? extends AppSetting> type);
-
-    /**
      * Get the app setting of the given type.
      *
      * @param appsettingType the type of app setting to get.
@@ -73,13 +57,6 @@ public interface AppSettingManager {
      * @return a list of all app settings available, enabled or disabled.
      */
     List<AppSetting> list();
-
-    /**
-     * Check if the app setting of the given type is enabled.
-     * @param appsettingType the type of app setting to check.
-     * @return true if the app setting is enabled, false otherwise.
-     */
-    boolean isEnabled(Class<? extends AppSetting> appsettingType);
 
     /**
      * Update the app setting's parameters.
