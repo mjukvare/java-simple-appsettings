@@ -1,6 +1,5 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
-import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
 import com.mjukvare.simpleappsettings.core.AppSetting;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,60 +30,53 @@ class JpaSettingsStoreIntegrationTest implements PostgresContainer {
     @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void shouldSaveAndRetrieveAppSetting() {
         // Arrange
-        TestParameters params = new TestParameters("test-name", 42);
-        AbstractAppSetting<TestParameters> setting = new TestAppSetting(params, true, "Test description");
+        var setting = new TestAppSetting("test-name", 42);
 
         // Act
         settingsStore.save(setting);
 
         // Assert
-        Optional<AppSetting> retrieved = settingsStore.find(TestAppSetting.class.getSimpleName());
+        Optional<AppSetting> retrieved = settingsStore.find("test-setting");
         assertThat(retrieved).isPresent();
-        assertThat(retrieved.get().getName()).isEqualTo(TestAppSetting.class.getSimpleName());
-        assertThat(retrieved.get().getDescription()).isEqualTo("Test description");
-        assertThat(retrieved.get().isEnabled()).isTrue();
+        assertThat(retrieved.get().getName()).isEqualTo("test-setting");
+        assertThat(retrieved.get().getDescription()).isEqualTo("Test app setting for integration tests");
 
-        TestParameters retrievedParams = retrieved.get().getParameters();
-        assertThat(retrievedParams.getName()).isEqualTo("test-name");
-        assertThat(retrievedParams.getValue()).isEqualTo(42);
+        TestAppSetting retrievedSetting = (TestAppSetting) retrieved.get();
+        assertThat(retrievedSetting.name()).isEqualTo("test-name");
+        assertThat(retrievedSetting.value()).isEqualTo(42);
     }
 
     @Test
     void shouldUpdateExistingAppSetting() {
         // Arrange
-        TestParameters params1 = new TestParameters("initial", 10);
-        AbstractAppSetting<TestParameters> setting1 = new TestAppSetting(params1, true, "Initial");
+        var setting1 = new TestAppSetting("initial", 10);
         settingsStore.save(setting1);
 
-        TestParameters params2 = new TestParameters("updated", 20);
-        AbstractAppSetting<TestParameters> setting2 = new TestAppSetting(params2, false, "Updated");
+        var setting2 = new TestAppSetting("updated", 20);
 
         // Act
         settingsStore.save(setting2);
 
         // Assert
-        Optional<AppSetting> retrieved = settingsStore.find("TestAppSetting");
+        Optional<AppSetting> retrieved = settingsStore.find("test-setting");
         assertThat(retrieved).isPresent();
-        assertThat(retrieved.get().getDescription()).isEqualTo("Updated");
-        assertThat(retrieved.get().isEnabled()).isFalse();
 
-        TestParameters retrievedParams = retrieved.get().getParameters();
-        assertThat(retrievedParams.getName()).isEqualTo("updated");
-        assertThat(retrievedParams.getValue()).isEqualTo(20);
+        TestAppSetting retrievedSetting = (TestAppSetting) retrieved.get();
+        assertThat(retrievedSetting.name()).isEqualTo("updated");
+        assertThat(retrievedSetting.value()).isEqualTo(20);
     }
 
     @Test
     void shouldDeleteAppSetting() {
         // Arrange
-        TestParameters params = new TestParameters("to-delete", 99);
-        AbstractAppSetting<TestParameters> setting = new TestAppSetting(params, true, "Will be deleted");
+        var setting = new TestAppSetting("to-delete", 99);
         settingsStore.save(setting);
 
         // Act
         settingsStore.delete(setting);
 
         // Assert
-        assertThat(settingsStore.find("Test")).isEmpty();
+        assertThat(settingsStore.find("test-setting")).isEmpty();
     }
 
     @Test
@@ -97,17 +89,16 @@ class JpaSettingsStoreIntegrationTest implements PostgresContainer {
     }
 
     @Test
-    void shouldHandleNullDescription() {
+    void shouldFindAllSettings() {
         // Arrange
-        TestParameters params = new TestParameters("no-desc", 5);
-        AbstractAppSetting<TestParameters> setting = new TestAppSetting(params, true, null);
-
-        // Act
+        var setting = new TestAppSetting("list-test", 100);
         settingsStore.save(setting);
 
+        // Act
+        var all = settingsStore.findAll();
+
         // Assert
-        Optional<AppSetting> retrieved = settingsStore.find("TestAppSetting");
-        assertThat(retrieved).isPresent();
-        assertThat(retrieved.get().getDescription()).isNull();
+        assertThat(all).isNotEmpty();
+        assertThat(all).anyMatch(s -> s.getName().equals("test-setting"));
     }
 }

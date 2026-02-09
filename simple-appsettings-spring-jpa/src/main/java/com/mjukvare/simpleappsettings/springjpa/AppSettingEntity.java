@@ -1,6 +1,5 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
-import com.mjukvare.simpleappsettings.core.Parameters;
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnTransformer;
 
@@ -8,6 +7,8 @@ import static com.mjukvare.simpleappsettings.springjpa.config.AppSettingsPropert
 
 /**
  * JPA entity for storing app settings.
+ * Stores the setting name (from @SettingType annotation), the fully qualified class name for deserialization,
+ * and the setting's data as JSON.
  */
 @Entity
 @Table(name = DEFAULT_TABLE_NAME)
@@ -17,26 +18,21 @@ public class AppSettingEntity {
     @Column(name = "name", nullable = false, unique = true)
     private String name;
 
-    @Column(name = "description")
-    private String description;
-
     @Column(name = "type", nullable = false)
     private String type;
 
-    @Column(name = "parameters", nullable = false, columnDefinition = "jsonb")
+    @Column(name = "data", nullable = false, columnDefinition = "jsonb")
     @ColumnTransformer(write = "?::json")
-    @Convert(converter = ParametersConverter.class)
-    private Parameters parameters;
+    private String data;
 
     protected AppSettingEntity() {
         // JPA requires a no-arg constructor
     }
 
-    public AppSettingEntity(String name, String description, String type, Parameters parameters) {
+    public AppSettingEntity(String name, String type, String data) {
         this.name = name;
-        this.description = description;
         this.type = type;
-        this.parameters = parameters;
+        this.data = data;
     }
 
     public String getName() {
@@ -47,27 +43,19 @@ public class AppSettingEntity {
         this.name = name;
     }
 
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public Parameters getParameters() {
-        return parameters;
-    }
-
-    public void setParameters(Parameters parameters) {
-        this.parameters = parameters;
-    }
-
     public String getType() {
         return type;
     }
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getData() {
+        return data;
+    }
+
+    public void setData(String data) {
+        this.data = data;
     }
 }

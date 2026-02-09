@@ -1,11 +1,15 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
-import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
+import com.mjukvare.simpleappsettings.core.AppSetting;
+import com.mjukvare.simpleappsettings.core.SettingType;
 
-public class TestAppSetting extends AbstractAppSetting<TestParameters> {
-    public TestAppSetting(TestParameters parameters, boolean enabled, String description) {
-        this.setParameters(parameters);
-        this.setEnabled(enabled);
-        this.setDescription(description);
+/**
+ * Test app setting for integration tests.
+ */
+@SettingType("test-setting")
+public record TestAppSetting(String name, int value) implements AppSetting {
+    @Override
+    public String getDescription() {
+        return "Test app setting for integration tests";
     }
 }

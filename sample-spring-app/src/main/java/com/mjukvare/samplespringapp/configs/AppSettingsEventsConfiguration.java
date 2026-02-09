@@ -1,8 +1,9 @@
 package com.mjukvare.samplespringapp.configs;
 
+import com.mjukvare.samplespringapp.controllers.DarkModeFeature;
 import com.mjukvare.simpleappsettings.core.AppSetting;
+import com.mjukvare.simpleappsettings.core.AppSettingEvents;
 import com.mjukvare.simpleappsettings.core.AppSettingManager;
-import com.mjukvare.simpleappsettings.core.events.AppSettingEvents;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,15 +20,17 @@ public class AppSettingsEventsConfiguration {
         this.publisher = publisher;
     }
 
+    private final Logger logger = LoggerFactory.getLogger(AppSettingsEventsConfiguration.class);
     private final AppSettingManager manager;
     private final ApplicationEventPublisher publisher;
 
     @PostConstruct
     public AppSettingManager setAppSettingsEvents() {
-        manager.setEvents(new AppSettingEvents()
-                .onEnabled(ctx -> {
-                    publisher.publishEvent(new AppSettingEnabledEvent(ctx.setting(), this));
-                }));
+        manager.setEvents(
+                new AppSettingEvents()
+                        .onUpdated(onUpdatedContext -> logger.info("{} was updated", onUpdatedContext.setting().getClass().getSimpleName()))
+                        .onFeatureEnabled(DarkModeFeature.class, setting -> publisher.publishEvent(new AppSettingEnabledEvent(setting, this)))
+        );
 
         return manager;
     }

@@ -1,8 +1,7 @@
 CREATE TABLE customsettings (
     name TEXT PRIMARY KEY,
-    description TEXT,
     type TEXT NOT NULL,
-    parameters JSONB
+    data JSONB NOT NULL
 );
 
 CREATE TABLE demo_records (

@@ -16,7 +16,7 @@ public class TestConfig {
     }
 
     @Bean
-    public JpaSettingsStore jpaSettingsStore(AppSettingRepository repository) {
-        return new JpaSettingsStore(repository);
+    public JpaSettingsStore jpaSettingsStore(AppSettingRepository repository, ObjectMapper objectMapper) {
+        return new JpaSettingsStore(repository, objectMapper);
     }
 }

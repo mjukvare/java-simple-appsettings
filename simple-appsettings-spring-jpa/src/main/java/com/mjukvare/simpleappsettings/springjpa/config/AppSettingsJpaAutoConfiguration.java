@@ -46,8 +46,8 @@ public class AppSettingsJpaAutoConfiguration {
 
     @Bean
     @ConditionalOnMissingBean
-    public SettingsStore jpaSettingsStore(AppSettingRepository repository) {
-        return new JpaSettingsStore(repository);
+    public SettingsStore jpaSettingsStore(AppSettingRepository repository, ObjectMapper objectMapper) {
+        return new JpaSettingsStore(repository, objectMapper);
     }
 
     /**

@@ -1,6 +1,5 @@
 package com.mjukvare.simpleappsettings.core;
 
-import com.mjukvare.simpleappsettings.core.testparameters.TestParameters;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -16,90 +15,88 @@ class DefaultAppSettingManagerShould {
         SettingsStore store = mock(SettingsStore.class);
         var sut = new DefaultAppSettingManager(store);
 
-        var parameters = new TestParameters("test");
-        var appSetting = new TestAppSetting(parameters, true, "description");
+        var setting = new TestAppSetting("test", 42);
 
         // Act
-        sut.save(appSetting);
+        sut.save(setting);
 
         // Assert
-        verify(store, times(1)).save(appSetting);
+        verify(store, times(1)).save(setting);
     }
 
     @Test
-    void removeAppSettingFromName() {
-        SettingsStore store = mock(SettingsStore.class);
-        var sut = new DefaultAppSettingManager(store);
-
-        var parameters = new TestParameters("test");
-        var appSetting = new TestAppSetting(parameters, true, "description");
-
-        // Act
-        sut.save(appSetting);
-
-        // Assert
-        assertThat(appSetting.getName()).isEqualTo("Test");
-    }
-
-    @Test
-    void enableTheAppSetting() {
+    void useSettingTypeAnnotationForName() {
         // Arrange
-        var parameters = new TestParameters("test");
-        var appSetting = new TestAppSetting(parameters, true, "");
         SettingsStore store = mock(SettingsStore.class);
-        doReturn(Optional.of(appSetting)).when(store).find("Test");
-
         var sut = new DefaultAppSettingManager(store);
 
+        var setting = new TestAppSetting("test", 42);
+
         // Act
-        sut.enable(TestAppSetting.class);
+        sut.save(setting);
 
         // Assert
-        assertThat(appSetting.isEnabled()).isTrue();
+        assertThat(setting.getName()).isEqualTo("test");
     }
 
     @Test
-    void checkIfAppSettingIsEnabled() {
+    void retrieveSettingByType() {
         // Arrange
-        var parameters = new TestParameters("test");
-        var appSetting = new TestAppSetting(parameters, true, "");
-
+        var setting = new TestAppSetting("test", 42);
         SettingsStore store = mock(SettingsStore.class);
-        doReturn(Optional.of(appSetting)).when(store).find("Test");
+        doReturn(Optional.of(setting)).when(store).find("test");
+
         var sut = new DefaultAppSettingManager(store);
 
         // Act
-        boolean result = sut.isEnabled(TestAppSetting.class);
+        TestAppSetting result = sut.get(TestAppSetting.class);
 
         // Assert
-        assertThat(result).isTrue();
+        assertThat(result).isEqualTo(setting);
+        assertThat(result.name()).isEqualTo("test");
+        assertThat(result.value()).isEqualTo(42);
     }
 
     @Test
-    void updateParametersOfExistingAppSetting() {
+    void findSettingByTypeReturnsOptional() {
         // Arrange
-        var parameters = new TestParameters("test");
-        var appSetting = new TestAppSetting(parameters, true, "");
+        var setting = new TestAppSetting("test", 42);
         SettingsStore store = mock(SettingsStore.class);
-        doReturn(Optional.of(appSetting)).when(store).find("Test");
+        doReturn(Optional.of(setting)).when(store).find("test");
 
         var sut = new DefaultAppSettingManager(store);
-        TestParameters newParameters = new TestParameters("test2");
 
         // Act
-        sut.updateParameters(TestAppSetting.class, newParameters);
+        Optional<TestAppSetting> result = sut.find(TestAppSetting.class);
 
         // Assert
-        assertThat(((TestParameters)appSetting.getParameters()).name()).isEqualTo("test2");
+        assertThat(result).isPresent();
+        assertThat(result.get().name()).isEqualTo("test");
+    }
+
+    @Test
+    void updateExistingAppSetting() {
+        // Arrange
+        var original = new TestAppSetting("original", 1);
+        var updated = new TestAppSetting("updated", 2);
+        SettingsStore store = mock(SettingsStore.class);
+        doReturn(Optional.of(original)).when(store).find("test");
+
+        var sut = new DefaultAppSettingManager(store);
+
+        // Act
+        sut.update(updated);
+
+        // Assert
+        verify(store, times(1)).save(updated);
     }
 
     @Test
     void deletesAppSettings() {
         // Arrange
         SettingsStore store = mock(SettingsStore.class);
-        TestParameters parameters = new TestParameters("test");
-        AbstractAppSetting appSetting = new TestAppSetting(parameters, true, "");
-        doReturn(Optional.of(appSetting)).when(store).find("Test");
+        var setting = new TestAppSetting("test", 42);
+        doReturn(Optional.of(setting)).when(store).find("test");
 
         var sut = new DefaultAppSettingManager(store);
 
@@ -107,7 +104,6 @@ class DefaultAppSettingManagerShould {
         sut.delete(TestAppSetting.class);
 
         // Assert
-        verify(store, times(1)).delete(appSetting);
+        verify(store, times(1)).delete(setting);
     }
 }
-

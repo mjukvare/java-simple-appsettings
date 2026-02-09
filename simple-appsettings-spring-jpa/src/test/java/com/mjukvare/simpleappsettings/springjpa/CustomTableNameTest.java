@@ -1,6 +1,5 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
-import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
 import com.mjukvare.simpleappsettings.springjpa.config.AppSettingsJpaAutoConfiguration;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -28,14 +27,12 @@ class CustomTableNameTest implements PostgresContainer {
         @Autowired
         private JpaSettingsStore settingsStore;
 
-
         @Autowired
         private TestEntityManager entityManager;
 
         @Test
         void shouldUseCustomTableName() {
-            TestParameters params = new TestParameters("test-name", 42);
-            AbstractAppSetting setting = new TestAppSetting(params, true, "Test description");
+            var setting = new TestAppSetting("test-name", 42);
 
             assertThatNoException().isThrownBy(() -> settingsStore.save(setting));
 
@@ -60,8 +57,7 @@ class CustomTableNameTest implements PostgresContainer {
 
         @Test
         void shouldUseDefaultTableName() {
-            TestParameters params = new TestParameters("test-name", 42);
-            AbstractAppSetting setting = new TestAppSetting(params, true, "Test description");
+            var setting = new TestAppSetting("test-name", 42);
 
             assertThatNoException().isThrownBy(() -> settingsStore.save(setting));
 

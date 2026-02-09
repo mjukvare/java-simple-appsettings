@@ -10,4 +10,12 @@ POST http://localhost:8080/api/appsettings/feature-flag
 GET http://localhost:8080/api/appsettings
 
 ### Get item
-GET http://localhost:8080/api/appsettings/AllowThatFeature
+GET http://localhost:8080/api/appsettings/dark-mode
+
+###
+POST http://localhost:8080/api/appsettings/feature-flag/dark-mode/update
+Content-Type: application/json
+
+{
+  "enabled": true
+}

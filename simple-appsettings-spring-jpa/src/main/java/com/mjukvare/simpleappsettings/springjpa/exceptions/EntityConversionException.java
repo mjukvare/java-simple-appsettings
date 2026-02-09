@@ -1,9 +1,7 @@
 package com.mjukvare.simpleappsettings.springjpa.exceptions;
 
-import com.mjukvare.simpleappsettings.springjpa.AppSettingEntity;
-
 public class EntityConversionException extends RuntimeException {
-    public EntityConversionException(AppSettingEntity entity) {
-        super("Failed to instantiate AppSetting from entity: %s".formatted(entity.getType()));
+    public EntityConversionException(String settingName, Throwable cause) {
+        super("Failed to convert entity to AppSetting: %s".formatted(settingName), cause);
     }
 }

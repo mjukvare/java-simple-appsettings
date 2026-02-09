@@ -1,11 +1,12 @@
 package com.mjukvare.simpleappsettings.core;
 
-import com.mjukvare.simpleappsettings.core.testparameters.TestParameters;
-
-public class TestAppSetting extends AbstractAppSetting<TestParameters> {
-    public TestAppSetting(TestParameters parameters, boolean enabled, String description) {
-        this.setParameters(parameters);
-        this.setEnabled(enabled);
-        this.setDescription(description);
+/**
+ * Test app setting for unit tests.
+ */
+@SettingType("test")
+public record TestAppSetting(String name, int value) implements AppSetting {
+    @Override
+    public String getDescription() {
+        return "Test app setting for unit tests";
     }
 }

@@ -1,14 +1,9 @@
 package com.mjukvare.samplespringapp.controllers;
 
-import com.mjukvare.simpleappsettings.core.AbstractAppSetting;
 import com.mjukvare.simpleappsettings.core.AppSettingManager;
-import com.mjukvare.simpleappsettings.core.FeatureFlagParameters;
-import com.mjukvare.simpleappsettings.core.Parameters;
 import com.mjukvare.simpleappsettings.core.exceptions.AlreadyExistsException;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
 
@@ -16,38 +11,46 @@ import java.net.URI;
 @RequestMapping("/api/appsettings")
 public class AppSettingsController {
 
+    private final AppSettingManager manager;
+
     public AppSettingsController(AppSettingManager manager) {
         this.manager = manager;
     }
 
-    private final AppSettingManager manager;
-
     @PostMapping
     public ResponseEntity<Void> create() {
-        var appsetting = new FileIdAppSetting();
-        appsetting.setParameters(new FileIdParameters("f1", "path"));
+        var setting = new FileIdSetting("f1", "path");
 
         try {
-            manager.save(appsetting);
+            manager.save(setting);
         } catch (AlreadyExistsException ex) {
             return ResponseEntity.status(409).build();
         }
 
-        return ResponseEntity.created(URI.create("/api/%s".formatted(appsetting.getName()))).build();
+        return ResponseEntity.created(URI.create("/api/appsettings/%s".formatted(setting.getName()))).build();
     }
 
     @PostMapping("/feature-flag")
     public ResponseEntity<Void> createFeatureFlag() {
-        var appsetting = new AllowThatFeature();
-        appsetting.setParameters(new FeatureFlagParameters(true));
+        var setting = new DarkModeFeature(true);
 
-        manager.save(appsetting);
+        try {
+            manager.save(setting);
+        } catch (AlreadyExistsException ex) {
+            return ResponseEntity.status(409).build();
+        }
 
-        return ResponseEntity.created(URI.create("/api/%s".formatted(appsetting.getName()))).build();
+        return ResponseEntity.created(URI.create("/api/appsettings/%s".formatted(setting.getName()))).build();
     }
+
+    @PostMapping("/feature-flag/dark-mode/update")
+    public ResponseEntity<Void> updateFeatureFlag(@RequestBody FeatureFlagToggle request) {
+        // Update by replacement
+        var darkmode = new DarkModeFeature(request.enabled());
+        manager.update(darkmode);
+
+        return ResponseEntity.ok().build();
+    }
+
+    public record FeatureFlagToggle(boolean enabled) {}
 }
-
-class FileIdAppSetting extends AbstractAppSetting<FileIdParameters> { }
-record FileIdParameters(String fileId, String path) implements Parameters { }
-
-class AllowThatFeature extends AbstractAppSetting<FeatureFlagParameters> { }
