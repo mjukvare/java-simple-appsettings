@@ -10,17 +10,26 @@ import java.util.Optional;
 public interface SettingsStore {
 
     /**
-     * Find all app settings.
-     * @return a list of all app settings available, enabled, or disabled.
+     * List all app settings as lightweight info objects.
+     * @return a list of all app setting names and descriptions.
      */
-    List<AppSetting> findAll();
+    List<AppSettingInfo> listAll();
 
     /**
-     * Find an app setting by name.
+     * Check if an app setting with the given name exists.
      * @param name the name of the app setting.
+     * @return true if the app setting exists, false otherwise.
+     */
+    boolean exists(String name);
+
+    /**
+     * Find an app setting by name, deserializing into the given type.
+     * @param name the name of the app setting.
+     * @param type the class to deserialize into.
+     * @param <T> the type of app setting.
      * @return the app setting if found, otherwise empty.
      */
-    Optional<AppSetting> find(String name);
+    <T extends AppSetting> Optional<T> find(String name, Class<T> type);
 
     /**
      * Save an app setting.

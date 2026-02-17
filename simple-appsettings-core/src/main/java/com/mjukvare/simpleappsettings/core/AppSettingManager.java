@@ -5,6 +5,7 @@ import com.mjukvare.simpleappsettings.core.exceptions.MissingAppSettingException
 import java.util.List;
 import java.util.Optional;
 
+
 /**
  * Provides the interface for managing app settings.
  */
@@ -63,20 +64,11 @@ public interface AppSettingManager {
     <T extends AppSetting> Optional<T> find(Class<T> settingType);
 
     /**
-     * Get the app setting with the given name.
+     * List all app settings as lightweight info objects.
      *
-     * @param settingName the name of the app setting to get
-     * @return the app setting with the given name
-     * @throws MissingAppSettingException if the app setting cannot be found in the store
+     * @return a list of all app setting names and descriptions
      */
-    AppSetting get(String settingName);
-
-    /**
-     * Find all app settings.
-     *
-     * @return a list of all app settings available
-     */
-    List<AppSetting> list();
+    List<AppSettingInfo> list();
 
     /**
      * Get the name identifier for a given app setting type.

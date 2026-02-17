@@ -1,22 +1,21 @@
 package com.mjukvare.simpleappsettings.springjpa.config;
 
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.SerializationFeature;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+import org.hibernate.boot.model.naming.PhysicalNamingStrategySnakeCaseImpl;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.ObjectMapper;
 import com.mjukvare.simpleappsettings.core.AppSettingManager;
 import com.mjukvare.simpleappsettings.core.DefaultAppSettingManager;
 import com.mjukvare.simpleappsettings.core.SettingsStore;
 import com.mjukvare.simpleappsettings.springjpa.AppSettingRepository;
 import com.mjukvare.simpleappsettings.springjpa.JpaSettingsStore;
-import org.hibernate.boot.model.naming.CamelCaseToUnderscoresNamingStrategy;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
-import org.springframework.boot.autoconfigure.orm.jpa.HibernatePropertiesCustomizer;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.boot.hibernate.autoconfigure.HibernatePropertiesCustomizer;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Spring Boot Auto-configuration for App Settings JPA integration.
@@ -63,7 +62,7 @@ public class AppSettingsJpaAutoConfiguration {
             // and delegate to Hibernate's default strategy for other tables
             AppSettingsPhysicalNamingStrategy namingStrategy = new AppSettingsPhysicalNamingStrategy(
                     properties.getTableName(),
-                    new CamelCaseToUnderscoresNamingStrategy()
+                    new PhysicalNamingStrategySnakeCaseImpl()
             );
             hibernateProperties.put("hibernate.physical_naming_strategy", namingStrategy);
         };
@@ -72,9 +71,8 @@ public class AppSettingsJpaAutoConfiguration {
     @Bean
     @ConditionalOnMissingBean(ObjectMapper.class)
     public ObjectMapper simpleAppsettingsObjectMapper() {
-        return new ObjectMapper()
+        return JsonMapper.builder()
                 .disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
-                .disable(SerializationFeature.WRITE_DATES_AS_TIMESTAMPS)
-                .registerModule(new JavaTimeModule());
+                .build();
     }
 }

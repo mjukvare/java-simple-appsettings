@@ -1,31 +1,32 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
+import com.mjukvare.simpleappsettings.core.SettingsStore;
 import com.mjukvare.simpleappsettings.springjpa.config.AppSettingsJpaAutoConfiguration;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.TestPropertySource;
 
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
-class CustomTableNameTest implements PostgresContainer {
+class CustomTableNameTest {
 
     @Nested
     @DataJpaTest
     @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-    @Import({TestConfig.class, AppSettingsJpaAutoConfiguration.class})
+    @Import(AppSettingsJpaAutoConfiguration.class)
     @TestPropertySource(properties = {
             "simple-appsettings.jpa.table-name=custom_table"
     })
     class WithCustomTableName {
 
         @Autowired
-        private JpaSettingsStore settingsStore;
+        private SettingsStore settingsStore;
 
         @Autowired
         private TestEntityManager entityManager;
@@ -46,7 +47,7 @@ class CustomTableNameTest implements PostgresContainer {
     @Nested
     @DataJpaTest
     @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-    @Import({TestConfig.class, AppSettingsJpaAutoConfiguration.class})
+    @Import(AppSettingsJpaAutoConfiguration.class)
     class WithDefaultTableName {
 
         @Autowired

@@ -1,11 +1,10 @@
 package com.mjukvare.simpleappsettings.springcontroller.controllers;
 
-import com.mjukvare.simpleappsettings.core.AppSetting;
+import com.mjukvare.simpleappsettings.core.AppSettingInfo;
 import com.mjukvare.simpleappsettings.core.AppSettingManager;
-import com.mjukvare.simpleappsettings.core.SettingType;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
@@ -32,8 +31,9 @@ class AppsettingsControllerCustomPathTest {
     @Test
     void shouldRespondOnCustomBasePath() throws Exception {
         // Arrange
-        AppSetting setting1 = new TestFeature(true);
-        when(appSettingManager.list()).thenReturn(List.of(setting1));
+        when(appSettingManager.list()).thenReturn(List.of(
+                new AppSettingInfo("test-feature", "Custom path feature")
+        ));
 
         // Act & Assert - custom path should work
         mockMvc.perform(get("/api/mysettings"))
@@ -47,13 +47,5 @@ class AppsettingsControllerCustomPathTest {
         // Act & Assert - default path should return 404
         mockMvc.perform(get("/api/appsettings"))
                 .andExpect(status().isNotFound());
-    }
-
-    @SettingType("test-feature")
-    record TestFeature(boolean enabled) implements AppSetting {
-        @Override
-        public String getDescription() {
-            return "Custom path feature";
-        }
     }
 }

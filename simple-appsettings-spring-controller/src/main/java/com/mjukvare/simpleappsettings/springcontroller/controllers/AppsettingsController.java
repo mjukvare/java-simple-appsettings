@@ -1,8 +1,8 @@
 package com.mjukvare.simpleappsettings.springcontroller.controllers;
 
+import com.mjukvare.simpleappsettings.core.AppSettingInfo;
 import com.mjukvare.simpleappsettings.core.AppSettingManager;
 import com.mjukvare.simpleappsettings.springcontroller.apicontracts.ApiListResponse;
-import com.mjukvare.simpleappsettings.springcontroller.apicontracts.AppSettingStatusItem;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -21,12 +21,8 @@ public class AppsettingsController {
     }
 
     @GetMapping
-    public ResponseEntity<ApiListResponse<AppSettingStatusItem>> list() {
-        List<AppSettingStatusItem> settings = manager.list().stream()
-                .map(setting -> new AppSettingStatusItem(
-                        setting.getName(),
-                        setting.getClass().getSimpleName()))
-                .toList();
+    public ResponseEntity<ApiListResponse<AppSettingInfo>> list() {
+        List<AppSettingInfo> settings = manager.list();
         return ResponseEntity.ok(new ApiListResponse<>(settings));
     }
 

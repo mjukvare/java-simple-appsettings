@@ -89,9 +89,9 @@ Then generate a key pair with `gpg --gen-key`.
 
 You find the gpp identifier by running `gpg --list-keys --keyid-format LONG`. The key will start with
 `pub ed25519/KEY_HERE`.  
-Add this key to the reactor pox.xml `gpg.keyname` properties.
+Add this key your `~/.m2/setting.xml` in a profile with a `gpg.keyname` property.
 
-Then, go to your `settings.xm` and add a server:
+Then, add a server:
 ```xml
 <server>
     <id>gpg.passphrase</id>

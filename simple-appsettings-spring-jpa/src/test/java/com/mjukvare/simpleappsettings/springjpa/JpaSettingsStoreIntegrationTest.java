@@ -1,15 +1,14 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
-import com.mjukvare.simpleappsettings.core.AppSetting;
+import com.mjukvare.simpleappsettings.springjpa.config.AppSettingsJpaAutoConfiguration;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.context.annotation.ComponentScan;
-import org.springframework.test.context.ContextConfiguration;
-import org.springframework.transaction.annotation.Propagation;
-import org.springframework.transaction.annotation.Transactional;
+import org.springframework.context.annotation.Import;
 
+import java.util.Objects;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -19,86 +18,77 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 @DataJpaTest
 @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@ContextConfiguration(classes = TestConfig.class)
 @ComponentScan(basePackages = "com.mjukvare.simpleappsettings.springjpa")
-class JpaSettingsStoreIntegrationTest implements PostgresContainer {
+@Import(AppSettingsJpaAutoConfiguration.class)
+class JpaSettingsStoreIntegrationTest {
 
     @Autowired
-    private JpaSettingsStore settingsStore;
+    private JpaSettingsStore sut;
 
     @Test
-    @Transactional(propagation = Propagation.NOT_SUPPORTED)
     void shouldSaveAndRetrieveAppSetting() {
-        // Arrange
         var setting = new TestAppSetting("test-name", 42);
 
-        // Act
-        settingsStore.save(setting);
+        sut.save(setting);
 
-        // Assert
-        Optional<AppSetting> retrieved = settingsStore.find("test-setting");
+        Optional<TestAppSetting> retrieved = sut.find("test-setting", TestAppSetting.class);
         assertThat(retrieved).isPresent();
         assertThat(retrieved.get().getName()).isEqualTo("test-setting");
         assertThat(retrieved.get().getDescription()).isEqualTo("Test app setting for integration tests");
-
-        TestAppSetting retrievedSetting = (TestAppSetting) retrieved.get();
-        assertThat(retrievedSetting.name()).isEqualTo("test-name");
-        assertThat(retrievedSetting.value()).isEqualTo(42);
+        assertThat(retrieved.get().name()).isEqualTo("test-name");
+        assertThat(retrieved.get().value()).isEqualTo(42);
     }
 
     @Test
     void shouldUpdateExistingAppSetting() {
-        // Arrange
         var setting1 = new TestAppSetting("initial", 10);
-        settingsStore.save(setting1);
+        sut.save(setting1);
 
         var setting2 = new TestAppSetting("updated", 20);
 
-        // Act
-        settingsStore.save(setting2);
+        sut.save(setting2);
 
-        // Assert
-        Optional<AppSetting> retrieved = settingsStore.find("test-setting");
+        Optional<TestAppSetting> retrieved = sut.find("test-setting", TestAppSetting.class);
         assertThat(retrieved).isPresent();
-
-        TestAppSetting retrievedSetting = (TestAppSetting) retrieved.get();
-        assertThat(retrievedSetting.name()).isEqualTo("updated");
-        assertThat(retrievedSetting.value()).isEqualTo(20);
+        assertThat(retrieved.get().name()).isEqualTo("updated");
+        assertThat(retrieved.get().value()).isEqualTo(20);
     }
 
     @Test
     void shouldDeleteAppSetting() {
-        // Arrange
         var setting = new TestAppSetting("to-delete", 99);
-        settingsStore.save(setting);
+        sut.save(setting);
 
-        // Act
-        settingsStore.delete(setting);
+        sut.delete(setting);
 
-        // Assert
-        assertThat(settingsStore.find("test-setting")).isEmpty();
+        assertThat(sut.find("test-setting", TestAppSetting.class)).isEmpty();
     }
 
     @Test
     void shouldReturnEmptyWhenSettingNotFound() {
-        // Act
-        Optional<AppSetting> retrieved = settingsStore.find("NonExistent");
+        Optional<TestAppSetting> retrieved = sut.find("NonExistent", TestAppSetting.class);
 
-        // Assert
         assertThat(retrieved).isEmpty();
     }
 
     @Test
-    void shouldFindAllSettings() {
-        // Arrange
+    void shouldListAllSettings() {
         var setting = new TestAppSetting("list-test", 100);
-        settingsStore.save(setting);
+        sut.save(setting);
 
-        // Act
-        var all = settingsStore.findAll();
+        var all = sut.listAll();
 
-        // Assert
-        assertThat(all).isNotEmpty();
-        assertThat(all).anyMatch(s -> s.getName().equals("test-setting"));
+        assertThat(all).isNotEmpty()
+                .anyMatch(info -> info.name().equals("test-setting"))
+                .allMatch(Objects::nonNull);
+    }
+
+    @Test
+    void shouldCheckExistence() {
+        var setting = new TestAppSetting("exists-test", 42);
+        sut.save(setting);
+
+        assertThat(sut.exists("test-setting")).isTrue();
+        assertThat(sut.exists("non-existent")).isFalse();
     }
 }
