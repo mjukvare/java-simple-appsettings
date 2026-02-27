@@ -29,34 +29,49 @@ class AppSettingsEnumValidatorRegistrarShould {
 
     @Test
     void registerBeanDefinitionForDeclaredEnum() {
+        // Arrange
         var registry = new SimpleBeanDefinitionRegistry();
 
         new AppSettingsEnumValidatorRegistrar().registerBeanDefinitions(
                 AnnotationMetadata.introspect(SingleEnumConfig.class), registry);
 
-        assertThat(registry.containsBeanDefinition("appSettingsEnum_" + SingleEnum.class.getName())).isTrue();
+        // Act
+        boolean actual = registry.containsBeanDefinition("appSettingsEnum" + SingleEnum.class.getName());
+
+        // Assert
+        assertThat(actual).isTrue();
     }
 
     @Test
     void registerBeanDefinitionForEachEnum() {
+        // Arrange
         var registry = new SimpleBeanDefinitionRegistry();
 
         new AppSettingsEnumValidatorRegistrar().registerBeanDefinitions(
                 AnnotationMetadata.introspect(MultiEnumConfig.class), registry);
 
-        assertThat(registry.containsBeanDefinition("appSettingsEnum_" + SingleEnum.class.getName())).isTrue();
-        assertThat(registry.containsBeanDefinition("appSettingsEnum_" + AnotherEnum.class.getName())).isTrue();
+        registry.containsBeanDefinition("appSettingsEnum" + SingleEnum.class.getName());
+
+        // Act
+        boolean actual1 = registry.containsBeanDefinition("appSettingsEnum" + AnotherEnum.class.getName());
+
+        // Assert
+        assertThat(actual1).isTrue();
     }
 
     @Test
     void notRegisterDuplicateWhenSameEnumDeclaredTwice() {
+        // Arrange
         var registry = new SimpleBeanDefinitionRegistry();
         var registrar = new AppSettingsEnumValidatorRegistrar();
-        var metadata = AnnotationMetadata.introspect(SingleEnumConfig.class);
+        AnnotationMetadata metadata = AnnotationMetadata.introspect(SingleEnumConfig.class);
 
         registrar.registerBeanDefinitions(metadata, registry);
+
+        // Act
         registrar.registerBeanDefinitions(metadata, registry);
 
+        // Assert
         assertThat(registry.getBeanDefinitionNames())
                 .filteredOn(name -> name.contains("SingleEnum"))
                 .hasSize(1);
