@@ -5,81 +5,76 @@ import com.mjukvare.simpleappsettings.core.exceptions.MissingAppSettingException
 import java.util.List;
 import java.util.Optional;
 
-
 /**
- * Provides the interface for managing app settings.
+ * Provides the interface for managing app settings via enum keys.
  */
 public interface AppSettingManager {
 
     /**
-     * Set the events to use for app setting events.
+     * Configures the event handlers to be invoked on setting lifecycle changes.
      *
-     * @param events the events to use
+     * <p>Replaces any previously configured events. Passing {@code null} resets
+     * to a no-op default, meaning no handlers will be invoked.
+     *
+     * @param events the event configuration to use, or {@code null} to reset
+     * @see AppSettingEvents
      */
     void setEvents(AppSettingEvents events);
 
     /**
-     * Save the given app setting to the store.
-     * If a setting with the same name already exists, an exception is thrown.
-     *
-     * @param setting the app setting to save
-     * @param <T>     the type of app setting
+     * Save an app setting. Throws if a setting with the same name already exists.
      */
-    <T extends AppSetting> void save(T setting);
+    <T extends AppSetting> void save(Enum<?> key, T setting);
 
     /**
-     * Update an existing app setting in the store.
-     * The setting is identified by its name (from {@link SettingType} annotation or class name).
+     * Update an existing app setting. Throws if the setting does not exist.
      *
-     * @param setting the app setting with updated values
-     * @param <T>     the type of app setting
-     * @throws MissingAppSettingException if the app setting does not exist
+     * @throws MissingAppSettingException if the setting does not exist
      */
-    <T extends AppSetting> void update(T setting);
+    <T extends AppSetting> void update(Enum<?> key, T setting);
 
     /**
-     * Delete the app setting of the given type from the store.
-     *
-     * @param settingType the type of app setting to delete
+     * Delete the app setting identified by the given key.
      */
-    void delete(Class<? extends AppSetting> settingType);
+    void delete(Enum<?> key);
 
     /**
-     * Get the app setting of the given type.
+     * Get the app setting for the given key.
      *
-     * @param settingType the type of app setting to get
-     * @param <T>         the type of app setting
-     * @return the app setting of the given type
-     * @throws MissingAppSettingException if the app setting cannot be found in the store
+     * @throws MissingAppSettingException if the setting does not exist
      */
-    <T extends AppSetting> T get(Class<T> settingType);
+    <T extends AppSetting> T get(Enum<?> key);
 
     /**
-     * Find the app setting of the given type, returning empty if not found.
-     *
-     * @param settingType the type of app setting to find
-     * @param <T>         the type of app setting
-     * @return an Optional containing the app setting, or empty if not found
+     * Find the app setting for the given key, returning empty if not found.
      */
-    <T extends AppSetting> Optional<T> find(Class<T> settingType);
+    <T extends AppSetting> Optional<T> find(Enum<?> key);
 
     /**
-     * List all app settings as lightweight info objects.
+     * Returns true if the feature flag identified by the given key is enabled.
+     * Returns false if the flag is disabled or has not been saved yet.
      *
-     * @return a list of all app setting names and descriptions
+     * @throws IllegalArgumentException if the key is not annotated with a FeatureFlag type
+     */
+    boolean enabled(Enum<?> key);
+
+    /**
+     * Toggle a feature flag by enum key.
+     *
+     * @throws MissingAppSettingException if the feature flag does not exist
+     * @throws IllegalArgumentException   if the key does not reference a FeatureFlag type
+     */
+    void toggle(Enum<?> key, boolean enabled);
+
+    /**
+     * Toggle a feature flag by name. Used internally by the REST controller.
+     *
+     * @throws MissingAppSettingException if the feature flag does not exist
+     */
+    void toggle(String name, boolean enabled);
+
+    /**
+     * List all persisted settings as lightweight info objects.
      */
     List<AppSettingInfo> list();
-
-    /**
-     * Get the name identifier for a given app setting type.
-     * Uses the {@link SettingType} annotation value if present,
-     * otherwise falls back to the simple class name.
-     *
-     * @param settingType the app setting class
-     * @return the name identifier
-     */
-    default String getSettingName(Class<? extends AppSetting> settingType) {
-        SettingType annotation = settingType.getAnnotation(SettingType.class);
-        return annotation != null ? annotation.value() : settingType.getSimpleName();
-    }
 }

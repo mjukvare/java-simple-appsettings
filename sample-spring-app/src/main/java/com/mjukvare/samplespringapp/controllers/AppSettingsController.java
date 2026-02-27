@@ -1,7 +1,12 @@
 package com.mjukvare.samplespringapp.controllers;
 
+import com.mjukvare.samplespringapp.Settings;
+import com.mjukvare.samplespringapp.settings.FileIdSetting;
+import com.mjukvare.simpleappsettings.core.AppSetting;
 import com.mjukvare.simpleappsettings.core.AppSettingManager;
+import com.mjukvare.simpleappsettings.core.FeatureFlag;
 import com.mjukvare.simpleappsettings.core.exceptions.AlreadyExistsException;
+import com.mjukvare.simpleappsettings.springcontroller.apicontracts.ApiResponse;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,38 +24,44 @@ public class AppSettingsController {
 
     @PostMapping
     public ResponseEntity<Void> create() {
-        var setting = new FileIdSetting("f1", "path");
-
         try {
-            manager.save(setting);
+            manager.save(Settings.FILE_ID, new FileIdSetting("f1", "path"));
         } catch (AlreadyExistsException ex) {
             return ResponseEntity.status(409).build();
         }
 
-        return ResponseEntity.created(URI.create("/api/appsettings/%s".formatted(setting.getName()))).build();
+        return ResponseEntity.created(URI.create("/api/appsettings/FILE_ID")).build();
     }
 
     @PostMapping("/feature-flag")
     public ResponseEntity<Void> createFeatureFlag() {
-        var setting = new DarkModeFeature(true);
-
         try {
-            manager.save(setting);
+            manager.save(Settings.DARK_MODE, new FeatureFlag(true));
         } catch (AlreadyExistsException ex) {
             return ResponseEntity.status(409).build();
         }
 
-        return ResponseEntity.created(URI.create("/api/appsettings/%s".formatted(setting.getName()))).build();
+        return ResponseEntity.created(URI.create("/api/appsettings/DARK_MODE")).build();
     }
 
     @PostMapping("/feature-flag/dark-mode/update")
-    public ResponseEntity<Void> updateFeatureFlag(@RequestBody FeatureFlagToggle request) {
-        // Update by replacement
-        var darkmode = new DarkModeFeature(request.enabled());
-        manager.update(darkmode);
-
+    public ResponseEntity<Void> updateFeatureFlag(@RequestBody FeatureFlagUpdate request) {
+        manager.update(Settings.DARK_MODE, new FeatureFlag(request.enabled()));
         return ResponseEntity.ok().build();
     }
 
-    public record FeatureFlagToggle(boolean enabled) {}
+    @GetMapping("/fil-id")
+    public ResponseEntity<ApiResponse<AppSetting>> getFileId() {
+        FileIdSetting flag = manager.get(Settings.FILE_ID);
+        return ResponseEntity.ok(new ApiResponse<>(flag));
+    }
+
+    @GetMapping("/{name}")
+    public ResponseEntity<ApiResponse<AppSetting>> getAppSetting(@PathVariable String name) {
+        AppSetting flag = manager.get(Settings.valueOf(name));
+        return ResponseEntity.ok(new ApiResponse<>(flag));
+    }
+
+    public record FeatureFlagUpdate(boolean enabled) {}
 }
+

@@ -32,7 +32,7 @@ class AppsettingsControllerCustomPathTest {
     void shouldRespondOnCustomBasePath() throws Exception {
         // Arrange
         when(appSettingManager.list()).thenReturn(List.of(
-                new AppSettingInfo("test-feature", "Custom path feature")
+                new AppSettingInfo("test-feature")
         ));
 
         // Act & Assert - custom path should work

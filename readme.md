@@ -1,35 +1,99 @@
 # Simple library app settings library
 
-This is an unambitious library for working with and storing app(lication) settings.
-An app setting has a name (identifier), is either on or off, and may have parameters – and that's it.
+This is an unambitious and opinionated library for working with and storing app(lication) settings.
+An app setting has a name (identifier) and may carry some fields, and that's it. Feature flag is either on or off.
 There's nothing more to it, and there really shouldn't be.
 
-There are three libraries in this repo:
+There are four libraries in this repo:
 - [core library](#simple-appsettings-core-library)
 - [spring JPA library](#simple-appsettings-spring-jpa-library)
 - [spring controller library](#simple-appsettings-spring-controller-library)
+- [spring enum validation library](#simple-appsettings-spring-enum-validation-library)
+
 
 ## Simple appsettings core library
 
-The core library provides the basic functionality for working with app settings. This library is agnostic to the
-underlying storage mechanism and framework.
+The core library provides the fundamental types and interfaces for working with app settings. It is agnostic to
+the underlying storage mechanism and framework.
 
-The primary entry point to working with app settings is the `AppSettingManager` class, which handle the lifecycle of
-the app settings.
+### Declaring settings
 
-The abstract `AbstractAppSetting` class provide the base functionality for app settings. Any app setting must extend this class.
-Each app setting must take a `parameter` object - which may be a `NullParameter` if the app setting doesn't require any
-parameters.
+All settings are declared in a central enum. Each constant is annotated with `@SettingType` pointing to the
+concrete `AppSetting` record that holds its data:
 
 ```java
-// Example App Setting with parameters
-public record MyParameters(String myParameter) implements Parameter {}
-public class MyAppSetting extends AbstractAppSetting<MyParameters> {}
+public enum Settings {
+    @SettingType(FeatureFlag.class)
+    DARK_MODE,
 
-// Example usage
-var manager = new AppSettingManager(store); // store is an implementation of SettingsStore
-AppSetting setting = manager.get(MyAppSetting.class);
-MyParameters = setting.getParameters();
+    @SettingType(RateLimit.class)
+    RATE_LIMIT
+}
+```
+
+The enum constant name (e.g. `DARK_MODE`) is used as the key in the backing store.
+
+### Defining a setting type
+
+An `AppSetting` is a plain Java record implementing the `AppSetting` marker interface:
+
+```java
+public record RateLimit(int requestsPerMinute) implements AppSetting {}
+```
+
+For simple on/off switches, use the built-in `FeatureFlag` type rather than defining your own.
+
+### AppSettingManager
+
+`AppSettingManager` is the primary API for managing the lifecycle of settings:
+
+```java
+// Save a new setting (throws if it already exists)
+manager.save(Settings.RATE_LIMIT, new RateLimit(100));
+
+// Update an existing setting
+manager.update(Settings.RATE_LIMIT, new RateLimit(200));
+
+// Retrieve a setting
+RateLimit limit = manager.get(Settings.RATE_LIMIT);
+
+// Delete a setting
+manager.delete(Settings.RATE_LIMIT);
+
+// List all persisted settings
+List<AppSettingInfo> all = manager.list();
+```
+
+### Feature flags
+
+`FeatureFlag` is a built-in setting type representing a simple on/off switch:
+
+```java
+// Save initially disabled
+manager.save(Settings.DARK_MODE, new FeatureFlag(false));
+
+// Toggle on or off
+manager.toggle(Settings.DARK_MODE, true);
+
+// Check state — returns false if not yet saved
+if (manager.enabled(Settings.DARK_MODE)) {
+    // feature is active
+}
+```
+
+### Events
+
+`AppSettingEvents` allows reacting to setting lifecycle changes. Handlers can be registered globally
+(all settings) or scoped to a specific enum key:
+
+```java
+AppSettingEvents events = new AppSettingEvents()
+    .onCreated(ctx -> log.info("Created: {}", ctx.name()))
+    .onUpdated(ctx -> log.info("Updated: {}", ctx.name()))
+    .onFeatureEnabled(Settings.DARK_MODE, flag -> applyTheme())
+    .onFeatureDisabled(Settings.DARK_MODE, flag -> resetTheme());
+
+manager.setEvents(events);
 ```
 
 ## Simple appsettings spring JPA library
@@ -52,14 +116,9 @@ And the expected table structure is:
 ```postgresql
 CREATE TABLE appsettings (
     name TEXT PRIMARY KEY,
-    description TEXT,
-    enabled BOOLEAN NOT NULL,
-    type TEXT NOT NULL,
-    parameters JSONB
+    data JSONB
 );
 ```
-
-`type` is the fully qualified java class name of the app setting.
 
 ## Simple appsettings spring controller library
 
@@ -77,9 +136,25 @@ simple-appsettings:
 
 The controller provides the following endpoints:
 - GET `/appsettings` - returns all app settings
-- GET `/appsettings/{appsettingName}` - returns a single app setting
-- PATCH `/appsettings/{appsettingName}/enable` - updates an app setting
-- PATCH `/appsettings/{appsettingName}/disable` - updates an app setting
+- POST `/appsettings/feature/toggle` - toggles a feature. Takes a request body with feature and enable state.
+
+## Simple appsettings spring enum validation library
+
+This library validates that your settings enum is correctly configured at application startup.
+Add the dependency and annotate your main application class:
+
+```java
+@SpringBootApplication
+@EnableAppSettingEnumValidation(Settings.class)
+public class MyApplication { ... }
+```
+
+After all beans are initialized, the validator checks every enum constant and logs a warning if:
+- A constant is missing `@SettingType` (it will be silently ignored by the library)
+- A constant's setting has not yet been saved to the store
+
+The application always starts regardless of warnings. This library requires no knowledge of which
+`SettingsStore` implementation is in use — it works with any backend.
 
 ## Misc
 

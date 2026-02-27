@@ -4,42 +4,52 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Store for app settings that provide basic functionality for storing, retrieving,
- * and deleting app settings.
+ * Persistence API for app settings.
+ *
+ * <p>Implementations are responsible for storing and retrieving {@link AppSetting} values
+ * by name. The JPA-backed implementation is provided by the
+ * {@code simple-appsettings-spring-jpa} module and is registered automatically via
+ * Spring Boot auto-configuration.
+ *
+ * <p>Consumers should interact with settings through {@link AppSettingManager} rather
+ * than this interface directly. Implement this interface only to provide a custom
+ * backing store.
  */
 public interface SettingsStore {
 
     /**
-     * List all app settings as lightweight info objects.
-     * @return a list of all app setting names and descriptions.
+     * Returns lightweight info objects for all persisted settings.
      */
     List<AppSettingInfo> listAll();
 
     /**
-     * Check if an app setting with the given name exists.
-     * @param name the name of the app setting.
-     * @return true if the app setting exists, false otherwise.
+     * Returns {@code true} if a setting with the given name exists in the store.
+     *
+     * @param name the setting name
      */
     boolean exists(String name);
 
     /**
-     * Find an app setting by name, deserializing into the given type.
-     * @param name the name of the app setting.
-     * @param type the class to deserialize into.
-     * @param <T> the type of app setting.
-     * @return the app setting if found, otherwise empty.
+     * Finds the setting with the given name and deserializes it to the specified type.
+     * Returns empty if no setting with that name exists.
+     *
+     * @param name the setting name
+     * @param type the expected concrete type
      */
     <T extends AppSetting> Optional<T> find(String name, Class<T> type);
 
     /**
-     * Save an app setting.
-     * @param appSetting the app setting to save.
+     * Persists the given setting under the specified name, overwriting any existing value.
+     *
+     * @param name    the setting name
+     * @param setting the setting value to store
      */
-    void save(AppSetting appSetting);
+    void save(String name, AppSetting setting);
 
     /**
-     * Delete an app setting.
-     * @param appSetting the app setting to delete.
+     * Removes the setting with the given name. No-op if it does not exist.
+     *
+     * @param name the setting name
      */
-    void delete(AppSetting appSetting);
+    void delete(String name);
 }

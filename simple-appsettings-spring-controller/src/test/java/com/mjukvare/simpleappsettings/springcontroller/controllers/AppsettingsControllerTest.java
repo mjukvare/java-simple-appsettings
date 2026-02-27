@@ -29,8 +29,8 @@ class AppsettingsControllerTest {
     void shouldReturnListOfAppSettings() throws Exception {
         // Arrange
         when(appSettingManager.list()).thenReturn(List.of(
-                new AppSettingInfo("feature-1", "First feature"),
-                new AppSettingInfo("feature-2", "Second feature")
+                new AppSettingInfo("feature-1"),
+                new AppSettingInfo("feature-2")
         ));
 
         // Act & Assert
@@ -39,9 +39,7 @@ class AppsettingsControllerTest {
                 .andExpect(content().contentType(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.data", hasSize(2)))
                 .andExpect(jsonPath("$.data[0].name", is("feature-1")))
-                .andExpect(jsonPath("$.data[0].description", is("First feature")))
-                .andExpect(jsonPath("$.data[1].name", is("feature-2")))
-                .andExpect(jsonPath("$.data[1].description", is("Second feature")));
+                .andExpect(jsonPath("$.data[1].name", is("feature-2")));
     }
 
     @Test

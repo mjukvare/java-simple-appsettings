@@ -6,23 +6,27 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Annotation to specify a stable identifier for an AppSetting.
- * This identifier should remain constant even if the class is renamed or moved to a different package.
+ * Annotation to specify the AppSetting type for an enum constant.
  *
  * <p>Example usage:</p>
  * <pre>{@code
- * @SettingType("feature-flag")
- * public record FeatureFlag(boolean enabled) implements AppSetting { }
+ * public enum Settings {
+ *     @SettingType(FeatureFlag.class)
+ *     DARK_MODE,
+ *
+ *     @SettingType(RateLimit.class)
+ *     RATE_LIMIT;
+ * }
  * }</pre>
+ *
+ * This annotation works as a link between an app setting (or feature flag)
+ * name and its type. The {@link AppSettingManager} will use this information at runtime.
  */
 @Retention(RetentionPolicy.RUNTIME)
-@Target(ElementType.TYPE)
+@Target(ElementType.FIELD)
 public @interface SettingType {
     /**
-     * The stable identifier for this setting type.
-     * Should be lowercase with hyphens (kebab-case) for consistency.
-     *
-     * @return the setting type identifier
+     * The AppSetting type associated with this enum constant.
      */
-    String value();
+    Class<? extends AppSetting> value();
 }

@@ -1,9 +1,12 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 import org.hibernate.annotations.ColumnTransformer;
 
-import static com.mjukvare.simpleappsettings.springjpa.config.AppSettingsProperties.DEFAULT_TABLE_NAME;
+import static com.mjukvare.simpleappsettings.springjpa.Constants.DEFAULT_TABLE_NAME;
 
 /**
  * JPA entity for storing app settings.

@@ -5,378 +5,289 @@ import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
 class AppSettingEventsShould {
 
-    @SettingType("dark-mode")
-    record DarkMode(boolean enabled) implements FeatureFlag {}
-
-    @SettingType("new-checkout")
-    record NewCheckout(boolean enabled) implements FeatureFlag {}
-
-    @SettingType("rate-limit")
     record RateLimit(int maxRequests) implements AppSetting {}
+
+    enum TestSettings {
+        @SettingType(FeatureFlag.class)
+        DARK_MODE,
+
+        @SettingType(FeatureFlag.class)
+        NEW_CHECKOUT,
+
+        @SettingType(RateLimit.class)
+        RATE_LIMIT;
+    }
 
     @Test
     void invokeGlobalOnCreatedHandler() {
-        // Arrange
         List<AppSetting> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
                 .onCreated(ctx -> captured.add(ctx.setting()));
 
-        // Act
-        sut.invokeCreated(new OnCreatedContext(new RateLimit(100)));
+        sut.invokeCreated(new OnCreatedContext("RATE_LIMIT", new RateLimit(100)));
 
-        // Assert
         assertThat(captured).hasSize(1);
         assertThat(captured.get(0)).isInstanceOf(RateLimit.class);
     }
 
     @Test
     void invokeGlobalOnUpdatedHandler() {
-        // Arrange
         List<AppSetting> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
                 .onUpdated(ctx -> captured.add(ctx.setting()));
 
-        // Act
-        sut.invokeUpdated(new OnUpdatedContext(new RateLimit(200)));
+        sut.invokeUpdated(new OnUpdatedContext("RATE_LIMIT", new RateLimit(200)));
 
-        // Assert
         assertThat(captured).hasSize(1);
     }
 
     @Test
     void invokeGlobalOnDeletedHandler() {
-        // Arrange
         List<AppSetting> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
                 .onDeleted(ctx -> captured.add(ctx.setting()));
 
-        // Act
-        sut.invokeDeleted(new OnDeletedContext(new RateLimit(100)));
+        sut.invokeDeleted(new OnDeletedContext("RATE_LIMIT", new RateLimit(100)));
 
-        // Assert
         assertThat(captured).hasSize(1);
     }
 
     @Test
     void invokeGlobalOnFeatureEnabledHandler() {
-        // Arrange
         List<FeatureFlag> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
                 .onFeatureEnabled(ctx -> captured.add(ctx.featureFlag()));
 
-        // Act
-        sut.invokeFeatureEnabled(new OnFeatureEnabledContext(new DarkMode(true)));
+        sut.invokeFeatureEnabled(new OnFeatureEnabledContext("DARK_MODE", new FeatureFlag(true)));
 
-        // Assert
         assertThat(captured).hasSize(1);
         assertThat(captured.get(0).enabled()).isTrue();
     }
 
     @Test
     void invokeGlobalOnFeatureDisabledHandler() {
-        // Arrange
         List<FeatureFlag> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
                 .onFeatureDisabled(ctx -> captured.add(ctx.featureFlag()));
 
-        // Act
-        sut.invokeFeatureDisabled(new OnFeatureDisabledContext(new DarkMode(false)));
+        sut.invokeFeatureDisabled(new OnFeatureDisabledContext("DARK_MODE", new FeatureFlag(false)));
 
-        // Assert
         assertThat(captured).hasSize(1);
         assertThat(captured.get(0).enabled()).isFalse();
     }
 
     @Test
-    void invokeTypedOnCreatedHandlerForMatchingType() {
-        // Arrange
-        List<RateLimit> captured = new ArrayList<>();
+    void invokeNamedOnCreatedHandlerForMatchingName() {
+        List<AppSetting> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
-                .onCreated(RateLimit.class, captured::add);
+                .onCreated("RATE_LIMIT", captured::add);
 
-        // Act
-        sut.invokeCreated(new OnCreatedContext(new RateLimit(100)));
+        sut.invokeCreated(new OnCreatedContext("RATE_LIMIT", new RateLimit(100)));
 
-        // Assert
-        assertThat(captured).hasSize(1);
-        assertThat(captured.get(0).maxRequests()).isEqualTo(100);
-    }
-
-    @Test
-    void notInvokeTypedOnCreatedHandlerForNonMatchingType() {
-        // Arrange
-        List<RateLimit> captured = new ArrayList<>();
-        AppSettingEvents sut = new AppSettingEvents()
-                .onCreated(RateLimit.class, captured::add);
-
-        // Act
-        sut.invokeCreated(new OnCreatedContext(new DarkMode(true)));
-
-        // Assert
-        assertThat(captured).isEmpty();
-    }
-
-    @Test
-    void invokeTypedOnUpdatedHandlerForMatchingType() {
-        // Arrange
-        List<RateLimit> captured = new ArrayList<>();
-        AppSettingEvents sut = new AppSettingEvents()
-                .onUpdated(RateLimit.class, captured::add);
-
-        // Act
-        sut.invokeUpdated(new OnUpdatedContext(new RateLimit(200)));
-
-        // Assert
         assertThat(captured).hasSize(1);
     }
 
     @Test
-    void notInvokeTypedOnUpdatedHandlerForNonMatchingType() {
-        // Arrange
-        List<RateLimit> captured = new ArrayList<>();
+    void notInvokeNamedOnCreatedHandlerForNonMatchingName() {
+        List<AppSetting> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
-                .onUpdated(RateLimit.class, captured::add);
+                .onCreated("RATE_LIMIT", captured::add);
 
-        // Act
-        sut.invokeUpdated(new OnUpdatedContext(new DarkMode(true)));
+        sut.invokeCreated(new OnCreatedContext("DARK_MODE", new FeatureFlag(true)));
 
-        // Assert
         assertThat(captured).isEmpty();
     }
 
     @Test
-    void invokeTypedOnDeletedHandlerForMatchingType() {
-        // Arrange
-        List<RateLimit> captured = new ArrayList<>();
+    void invokeEnumNamedOnCreatedHandler() {
+        List<AppSetting> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
-                .onDeleted(RateLimit.class, captured::add);
+                .onCreated(TestSettings.RATE_LIMIT, captured::add);
 
-        // Act
-        sut.invokeDeleted(new OnDeletedContext(new RateLimit(100)));
+        sut.invokeCreated(new OnCreatedContext("RATE_LIMIT", new RateLimit(100)));
 
-        // Assert
         assertThat(captured).hasSize(1);
     }
 
     @Test
-    void notInvokeTypedOnDeletedHandlerForNonMatchingType() {
-        // Arrange
-        List<RateLimit> captured = new ArrayList<>();
-        var sut = new AppSettingEvents()
-                .onDeleted(RateLimit.class, captured::add);
-
-        // Act
-        sut.invokeDeleted(new OnDeletedContext(new DarkMode(true)));
-
-        // Assert
-        assertThat(captured).isEmpty();
-    }
-
-    @Test
-    void invokeTypedOnFeatureEnabledHandlerForMatchingType() {
-        // Arrange
-        List<DarkMode> captured = new ArrayList<>();
+    void invokeNamedOnUpdatedHandlerForMatchingName() {
+        List<AppSetting> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
-                .onFeatureEnabled(DarkMode.class, captured::add);
+                .onUpdated("RATE_LIMIT", captured::add);
 
-        // Act
-        sut.invokeFeatureEnabled(new OnFeatureEnabledContext(new DarkMode(true)));
+        sut.invokeUpdated(new OnUpdatedContext("RATE_LIMIT", new RateLimit(200)));
 
-        // Assert
         assertThat(captured).hasSize(1);
     }
 
     @Test
-    void notInvokeTypedOnFeatureEnabledHandlerForNonMatchingType() {
-        // Arrange
-        List<DarkMode> captured = new ArrayList<>();
+    void notInvokeNamedOnUpdatedHandlerForNonMatchingName() {
+        List<AppSetting> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
-                .onFeatureEnabled(DarkMode.class, captured::add);
+                .onUpdated("RATE_LIMIT", captured::add);
 
-        // Act
-        sut.invokeFeatureEnabled(new OnFeatureEnabledContext(new NewCheckout(true)));
+        sut.invokeUpdated(new OnUpdatedContext("DARK_MODE", new FeatureFlag(true)));
 
-        // Assert
         assertThat(captured).isEmpty();
     }
 
     @Test
-    void invokeTypedOnFeatureDisabledHandlerForMatchingType() {
-        // Arrange
-        List<DarkMode> captured = new ArrayList<>();
+    void invokeNamedOnDeletedHandlerForMatchingName() {
+        List<AppSetting> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
-                .onFeatureDisabled(DarkMode.class, captured::add);
+                .onDeleted("RATE_LIMIT", captured::add);
 
-        // Act
-        sut.invokeFeatureDisabled(new OnFeatureDisabledContext(new DarkMode(false)));
+        sut.invokeDeleted(new OnDeletedContext("RATE_LIMIT", new RateLimit(100)));
 
-        // Assert
         assertThat(captured).hasSize(1);
     }
 
     @Test
-    void notInvokeTypedOnFeatureDisabledHandlerForNonMatchingType() {
-        // Arrange
-        List<DarkMode> captured = new ArrayList<>();
+    void notInvokeNamedOnDeletedHandlerForNonMatchingName() {
+        List<AppSetting> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
-                .onFeatureDisabled(DarkMode.class, captured::add);
+                .onDeleted("RATE_LIMIT", captured::add);
 
-        // Act
-        sut.invokeFeatureDisabled(new OnFeatureDisabledContext(new NewCheckout(false)));
+        sut.invokeDeleted(new OnDeletedContext("DARK_MODE", new FeatureFlag(true)));
 
-        // Assert
         assertThat(captured).isEmpty();
     }
 
     @Test
-    void invokeTypedHandlerRegisteredWithInterface() {
-        // Arrange
+    void invokeNamedOnFeatureEnabledHandlerForMatchingName() {
         List<FeatureFlag> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
-                .onCreated(FeatureFlag.class, captured::add);
+                .onFeatureEnabled("DARK_MODE", captured::add);
 
-        // Act
-        sut.invokeCreated(new OnCreatedContext(new DarkMode(true)));
+        sut.invokeFeatureEnabled(new OnFeatureEnabledContext("DARK_MODE", new FeatureFlag(true)));
 
-        // Assert
         assertThat(captured).hasSize(1);
     }
 
     @Test
-    void notInvokeInterfaceTypedHandlerForNonMatchingType() {
-        // Arrange
+    void notInvokeNamedOnFeatureEnabledHandlerForNonMatchingName() {
         List<FeatureFlag> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
-                .onCreated(FeatureFlag.class, captured::add);
+                .onFeatureEnabled("DARK_MODE", captured::add);
 
-        // Act
-        sut.invokeCreated(new OnCreatedContext(new RateLimit(100)));
+        sut.invokeFeatureEnabled(new OnFeatureEnabledContext("NEW_CHECKOUT", new FeatureFlag(true)));
 
-        // Assert
+        assertThat(captured).isEmpty();
+    }
+
+    @Test
+    void invokeNamedOnFeatureDisabledHandlerForMatchingName() {
+        List<FeatureFlag> captured = new ArrayList<>();
+        AppSettingEvents sut = new AppSettingEvents()
+                .onFeatureDisabled("DARK_MODE", captured::add);
+
+        sut.invokeFeatureDisabled(new OnFeatureDisabledContext("DARK_MODE", new FeatureFlag(false)));
+
+        assertThat(captured).hasSize(1);
+    }
+
+    @Test
+    void notInvokeNamedOnFeatureDisabledHandlerForNonMatchingName() {
+        List<FeatureFlag> captured = new ArrayList<>();
+        AppSettingEvents sut = new AppSettingEvents()
+                .onFeatureDisabled("DARK_MODE", captured::add);
+
+        sut.invokeFeatureDisabled(new OnFeatureDisabledContext("NEW_CHECKOUT", new FeatureFlag(false)));
+
         assertThat(captured).isEmpty();
     }
 
     @Test
     void invokeMultipleGlobalHandlers() {
-        // Arrange
         List<String> log = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
                 .onCreated(ctx -> log.add("first"))
                 .onCreated(ctx -> log.add("second"));
 
-        // Act
-        sut.invokeCreated(new OnCreatedContext(new RateLimit(100)));
+        sut.invokeCreated(new OnCreatedContext("RATE_LIMIT", new RateLimit(100)));
 
-        // Assert
         assertThat(log).containsExactly("first", "second");
     }
 
     @Test
-    void invokeBothGlobalAndTypedHandlers() {
-        // Arrange
+    void invokeBothGlobalAndNamedHandlers() {
         List<String> log = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
                 .onCreated(ctx -> log.add("global"))
-                .onCreated(RateLimit.class, s -> log.add("typed"));
+                .onCreated("RATE_LIMIT", s -> log.add("named"));
 
-        // Act
-        sut.invokeCreated(new OnCreatedContext(new RateLimit(100)));
+        sut.invokeCreated(new OnCreatedContext("RATE_LIMIT", new RateLimit(100)));
 
-        // Assert
-        assertThat(log).containsExactly("global", "typed");
+        assertThat(log).containsExactly("global", "named");
     }
 
     @Test
     void supportFluentChaining() {
-        // Arrange & Act
         AppSettingEvents sut = new AppSettingEvents()
                 .onCreated(ctx -> {})
-                .onCreated(RateLimit.class, s -> {})
+                .onCreated("RATE_LIMIT", s -> {})
+                .onCreated(TestSettings.RATE_LIMIT, s -> {})
                 .onUpdated(ctx -> {})
-                .onUpdated(RateLimit.class, s -> {})
+                .onUpdated("RATE_LIMIT", s -> {})
                 .onDeleted(ctx -> {})
-                .onDeleted(RateLimit.class, s -> {})
+                .onDeleted("RATE_LIMIT", s -> {})
                 .onFeatureEnabled(ctx -> {})
-                .onFeatureEnabled(DarkMode.class, f -> {})
+                .onFeatureEnabled("DARK_MODE", f -> {})
                 .onFeatureDisabled(ctx -> {})
-                .onFeatureDisabled(DarkMode.class, f -> {});
+                .onFeatureDisabled("DARK_MODE", f -> {});
 
         assertThat(sut).isNotNull();
     }
 
     @Test
     void ignoreNullGlobalHandlers() {
-        // Arrange & Act
         AppSettingEvents sut = new AppSettingEvents()
-                .onCreated(null)
-                .onDeleted(null)
-                .onUpdated(null)
-                .onFeatureEnabled(null)
-                .onFeatureDisabled(null);
+                .onCreated((Consumer<OnCreatedContext>) null)
+                .onDeleted((Consumer<OnDeletedContext>) null)
+                .onUpdated((Consumer<OnUpdatedContext>) null)
+                .onFeatureEnabled((Consumer<OnFeatureEnabledContext>) null)
+                .onFeatureDisabled((Consumer<OnFeatureDisabledContext>) null);
 
         assertThat(sut).isNotNull();
     }
 
     @Test
     void invokeFeatureEnabledWhenToggleCalledWithEnabledFlag() {
-        // Arrange
         List<FeatureFlag> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
                 .onFeatureEnabled(ctx -> captured.add(ctx.featureFlag()));
 
-        // Act
-        sut.invokeFeatureToggle(new DarkMode(true));
+        sut.invokeFeatureToggle("DARK_MODE", new FeatureFlag(true));
 
-        // Assert
         assertThat(captured).hasSize(1);
     }
 
     @Test
     void invokeFeatureDisabledWhenToggleCalledWithDisabledFlag() {
-        // Arrange
         List<FeatureFlag> captured = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
                 .onFeatureDisabled(ctx -> captured.add(ctx.featureFlag()));
 
-        // Act
-        sut.invokeFeatureToggle(new DarkMode(false));
+        sut.invokeFeatureToggle("DARK_MODE", new FeatureFlag(false));
 
-        // Assert
         assertThat(captured).hasSize(1);
     }
 
     @Test
     void notInvokeAnyHandlerWhenToggleCalledWithNonFeatureFlag() {
-        // Arrange
         List<String> log = new ArrayList<>();
         AppSettingEvents sut = new AppSettingEvents()
                 .onFeatureEnabled(ctx -> log.add("enabled"))
                 .onFeatureDisabled(ctx -> log.add("disabled"));
 
-        // Act
-        sut.invokeFeatureToggle(new RateLimit(100));
+        sut.invokeFeatureToggle("RATE_LIMIT", new RateLimit(100));
 
-        // Assert
-        assertThat(log).isEmpty();
-    }
-
-    @Test
-    void notInvokeAnyHandlerWhenToggleCalledWithNull() {
-        // Arrange
-        List<String> log = new ArrayList<>();
-        AppSettingEvents sut = new AppSettingEvents()
-                .onFeatureEnabled(ctx -> log.add("enabled"))
-                .onFeatureDisabled(ctx -> log.add("disabled"));
-
-        // Act
-        sut.invokeFeatureToggle(null);
-
-        // Assert
         assertThat(log).isEmpty();
     }
 }

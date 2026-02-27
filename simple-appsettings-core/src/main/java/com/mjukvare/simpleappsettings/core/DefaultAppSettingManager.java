@@ -6,25 +6,18 @@ import com.mjukvare.simpleappsettings.core.exceptions.MissingAppSettingException
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Default implementation of {@link AppSettingManager} that uses a {@link SettingsStore} for persistence.
- */
 public class DefaultAppSettingManager implements AppSettingManager {
     private static final Logger log = LoggerFactory.getLogger(DefaultAppSettingManager.class);
+
     private AppSettingEvents events = new AppSettingEvents();
     private final SettingsStore store;
 
-    /**
-     * Create a new DefaultAppSettingManager with the given store.
-     *
-     * @param store the store to use for persistence
-     */
     public DefaultAppSettingManager(SettingsStore store) {
         this.store = store;
-        log.debug("DefaultAppSettingManager initialized with store: {}", store.getClass().getSimpleName());
     }
 
     @Override
@@ -33,71 +26,123 @@ public class DefaultAppSettingManager implements AppSettingManager {
     }
 
     @Override
-    public <T extends AppSetting> void save(T setting) {
-        String settingName = setting.getName();
-        log.debug("Attempting to save app setting: {}", settingName);
+    public <T extends AppSetting> void save(Enum<?> key, T setting) {
+        String name = key.name();
+        log.debug("Attempting to save app setting: {}", name);
 
-        if (store.exists(settingName)) {
-            log.warn("App setting '{}' already exists in store", settingName);
-            throw new AlreadyExistsException(setting);
+        if (store.exists(name)) {
+            log.warn("App setting '{}' already exists", name);
+            throw new AlreadyExistsException(name);
         }
 
-        store.save(setting);
-        log.info("Saved app setting: {}", settingName);
-
-        events.invokeCreated(new OnCreatedContext(setting));
+        store.save(name, setting);
+        log.debug("Saved app setting: {}", name);
+        events.invokeCreated(new OnCreatedContext(name, setting));
     }
 
     @Override
-    public <T extends AppSetting> void update(T setting) {
-        String settingName = setting.getName();
-        log.debug("Attempting to update app setting: {}", settingName);
+    public <T extends AppSetting> void update(Enum<?> key, T setting) {
+        String name = key.name();
+        log.debug("Attempting to update app setting: {}", name);
 
-        if (!store.exists(settingName)) {
-            log.warn("App setting '{}' not found for update", settingName);
-            throw new MissingAppSettingException(settingName);
+        if (!store.exists(name)) {
+            log.warn("App setting '{}' not found for update", name);
+            throw new MissingAppSettingException(name);
         }
 
-        store.save(setting);
-        log.info("Updated app setting: {}", settingName);
-
-        events.invokeUpdated(new OnUpdatedContext(setting));
-        events.invokeFeatureToggle(setting);
+        store.save(name, setting);
+        log.debug("Updated app setting: {}", name);
+        events.invokeUpdated(new OnUpdatedContext(name, setting));
+        events.invokeFeatureToggle(name, setting);
     }
 
     @Override
-    public void delete(Class<? extends AppSetting> settingType) {
-        AppSetting setting = get(settingType);
-        store.delete(setting);
-        log.info("Deleted app setting: {}", setting.getName());
-        events.invokeDeleted(new OnDeletedContext(setting));
+    public void delete(Enum<?> key) {
+        String name = key.name();
+        AppSetting setting = get(key);
+        store.delete(name);
+        log.debug("Deleted app setting: {}", name);
+        events.invokeDeleted(new OnDeletedContext(name, setting));
     }
 
     @Override
-    public <T extends AppSetting> T get(Class<T> settingType) {
-        String settingName = getSettingName(settingType);
-        log.debug("Getting app setting by type: {}", settingType.getSimpleName());
+    @SuppressWarnings("unchecked")
+    public <T extends AppSetting> T get(Enum<?> key) {
+        String name = key.name();
+        Class<T> type = (Class<T>) settingTypeOf(key);
+        log.debug("Getting app setting: {}", name);
 
-        Optional<T> optional = store.find(settingName, settingType);
-        if (optional.isEmpty()) {
-            log.warn("App setting not found: {}", settingName);
-            throw new MissingAppSettingException(settingName);
+        return store.find(name, type)
+                .orElseThrow(() -> new MissingAppSettingException(name));
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public <T extends AppSetting> Optional<T> find(Enum<?> key) {
+        String name = key.name();
+        Class<T> type = (Class<T>) settingTypeOf(key);
+        log.debug("Finding app setting: {}", name);
+
+        return store.find(name, type);
+    }
+
+    @Override
+    public boolean enabled(Enum<?> key) {
+        Class<? extends AppSetting> type = settingTypeOf(key);
+        if (!FeatureFlag.class.isAssignableFrom(type)) {
+            throw new IllegalArgumentException("%s is not annotated with a FeatureFlag type".formatted(key.name()));
         }
 
-        log.trace("Found app setting: {}", settingName);
-        return optional.get();
+        Optional<Boolean> feature = store.find(key.name(), FeatureFlag.class)
+                .map(FeatureFlag::enabled);
+
+        if (feature.isEmpty()) {
+            log.warn("Feature flag '{}' not found, returning false (disabled feature)", key.name());
+        }
+        return feature.orElse(false);
     }
 
     @Override
-    public <T extends AppSetting> Optional<T> find(Class<T> settingType) {
-        String settingName = getSettingName(settingType);
-        log.debug("Finding app setting by type: {}", settingType.getSimpleName());
+    public void toggle(Enum<?> key, boolean enabled) {
+        Class<? extends AppSetting> type = settingTypeOf(key);
+        if (!FeatureFlag.class.isAssignableFrom(type)) {
+            throw new IllegalArgumentException("%s is not annotated with a FeatureFlag type".formatted(key.name()));
+        }
 
-        return store.find(settingName, settingType);
+        toggle(key.name(), enabled);
+    }
+
+    @Override
+    public void toggle(String name, boolean enabled) {
+        log.debug("Toggling feature flag: {}", name);
+        FeatureFlag current = store.find(name, FeatureFlag.class)
+                .orElseThrow(() -> new MissingAppSettingException(name));
+
+        FeatureFlag toggled = current.toggle(enabled);
+        store.save(name, toggled);
+        log.debug("Toggled feature flag '{}' to {}", name, toggled.enabled());
+        events.invokeFeatureToggle(name, toggled);
     }
 
     @Override
     public List<AppSettingInfo> list() {
         return store.listAll();
+    }
+
+    private Class<? extends AppSetting> settingTypeOf(Enum<?> key) {
+        Field field;
+        try {
+            field = key.getDeclaringClass().getField(key.name());
+        } catch (NoSuchFieldException e) {
+            throw new IllegalStateException("Could not reflect enum constant: " + key.name(), e);
+        }
+
+        SettingType annotation = field.getAnnotation(SettingType.class);
+        if (annotation == null) {
+            throw new IllegalArgumentException("Enum constant %s.%s is not annotated with @SettingType"
+                            .formatted(key.getDeclaringClass().getSimpleName(), key.name())
+            );
+        }
+        return annotation.value();
     }
 }

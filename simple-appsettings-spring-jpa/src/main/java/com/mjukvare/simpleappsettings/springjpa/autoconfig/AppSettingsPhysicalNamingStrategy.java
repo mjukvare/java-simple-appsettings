@@ -1,10 +1,10 @@
-package com.mjukvare.simpleappsettings.springjpa.config;
+package com.mjukvare.simpleappsettings.springjpa.autoconfig;
 
 import org.hibernate.boot.model.naming.Identifier;
 import org.hibernate.boot.model.naming.PhysicalNamingStrategy;
 import org.hibernate.engine.jdbc.env.spi.JdbcEnvironment;
 
-import static com.mjukvare.simpleappsettings.springjpa.config.AppSettingsProperties.DEFAULT_TABLE_NAME;
+import static com.mjukvare.simpleappsettings.springjpa.Constants.DEFAULT_TABLE_NAME;
 
 /**
  * Custom Hibernate naming strategy that allows configuring the app settings table name

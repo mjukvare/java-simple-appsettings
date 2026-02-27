@@ -1,11 +1,9 @@
 package com.mjukvare.simpleappsettings.core;
 
 /**
- * Lightweight representation of an app setting for listing purposes.
- * Contains only the name and description, without requiring full deserialization.
+ * Lightweight representation of a persisted app setting.
  *
- * @param name        the unique identifier of the setting
- * @param description a human-readable description
+ * @param name the unique identifier of the setting
  */
-public record AppSettingInfo(String name, String description) {
+public record AppSettingInfo(String name) {
 }

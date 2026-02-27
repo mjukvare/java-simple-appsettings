@@ -1,7 +1,7 @@
 package com.mjukvare.simpleappsettings.springjpa;
 
 import com.mjukvare.simpleappsettings.core.SettingsStore;
-import com.mjukvare.simpleappsettings.springjpa.config.AppSettingsJpaAutoConfiguration;
+import com.mjukvare.simpleappsettings.springjpa.autoconfig.AppSettingsJpaAutoConfiguration;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,12 +14,12 @@ import org.springframework.test.context.TestPropertySource;
 import static org.assertj.core.api.Assertions.assertThatNoException;
 import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
 
-class CustomTableNameTest {
+class CustomTableNameIT {
 
     @Nested
     @DataJpaTest
     @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-    @Import(AppSettingsJpaAutoConfiguration.class)
+    @Import({AppSettingsJpaAutoConfiguration.class, TestConfig.class})
     @TestPropertySource(properties = {
             "simple-appsettings.jpa.table-name=custom_table"
     })
@@ -33,9 +33,8 @@ class CustomTableNameTest {
 
         @Test
         void shouldUseCustomTableName() {
-            var setting = new TestAppSetting("test-name", 42);
-
-            assertThatNoException().isThrownBy(() -> settingsStore.save(setting));
+            assertThatNoException().isThrownBy(() ->
+                    settingsStore.save("TEST_SETTING", new TestAppSetting(42)));
 
             Long count = (Long) entityManager.getEntityManager()
                     .createNativeQuery("SELECT COUNT(*) FROM custom_table")
@@ -47,7 +46,7 @@ class CustomTableNameTest {
     @Nested
     @DataJpaTest
     @AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-    @Import(AppSettingsJpaAutoConfiguration.class)
+    @Import({AppSettingsJpaAutoConfiguration.class, TestConfig.class})
     class WithDefaultTableName {
 
         @Autowired
@@ -58,9 +57,8 @@ class CustomTableNameTest {
 
         @Test
         void shouldUseDefaultTableName() {
-            var setting = new TestAppSetting("test-name", 42);
-
-            assertThatNoException().isThrownBy(() -> settingsStore.save(setting));
+            assertThatNoException().isThrownBy(() ->
+                    settingsStore.save("TEST_SETTING", new TestAppSetting(42)));
 
             Long count = (Long) entityManager.getEntityManager()
                     .createNativeQuery("SELECT COUNT(*) FROM appsettings")

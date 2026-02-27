@@ -1,42 +1,41 @@
 package com.mjukvare.simpleappsettings.core;
 
 /**
- * Marker interface for feature flag settings.
+ * A feature flag represented as a simple on/off switch.
  *
- * <p>Feature flags are toggleable settings that can be enabled or disabled.
- * Implement this interface to define your own feature flags:</p>
+ * <p>Feature flags are intentionally minimal — they carry no configuration beyond
+ * their enabled state. Annotate enum constants with {@code @SettingType(FeatureFlag.class)}
+ * to declare them:
  *
  * <pre>{@code
- * @SettingType("dark-mode")
- * public record DarkMode(boolean enabled) implements FeatureFlag {
- *     @Override
- *     public String getDescription() {
- *         return "Enable dark mode UI theme";
- *     }
+ *  public enum Settings {
+ *      @SettingType(FeatureFlag.class)
+ *      DARK_MODE,
+ *
+ *      @SettingType(FeatureFlag.class)
+ *      NEW_CHECKOUT
+ *  }
  * }
+ * </pre>
  *
- * @SettingType("new-checkout")
- * public record NewCheckout(boolean enabled) implements FeatureFlag {}
- * }</pre>
+ * <p>Saving, toggling, and checking state via {@link AppSettingManager}:
  *
- * <p>Usage:</p>
- * <pre>{@code
- * // Save a feature flag
- * manager.save(new DarkMode(true));
+ * <pre><code>
+ *  manager.save(Settings.DARK_MODE, new FeatureFlag(false));
  *
- * // Check if enabled
- * DarkMode darkMode = manager.get(DarkMode.class);
- * if (darkMode.enabled()) {
- *     // feature is enabled
- * }
- * }</pre>
+ *  manager.toggle(Settings.DARK_MODE, true);
+ *
+ *  if (manager.enabled(Settings.DARK_MODE)) {
+ *      // feature is active
+ *  }
+ * </code></pre>
  */
-public interface FeatureFlag extends AppSetting {
+public record FeatureFlag(boolean enabled) implements AppSetting {
+    public FeatureFlag toggle() {
+        return new FeatureFlag(!enabled);
+    }
 
-    /**
-     * Returns whether this feature flag is enabled.
-     *
-     * @return true if the feature is enabled, false otherwise
-     */
-    boolean enabled();
+    public FeatureFlag toggle(boolean newEnableState) {
+        return new FeatureFlag(newEnableState);
+    }
 }

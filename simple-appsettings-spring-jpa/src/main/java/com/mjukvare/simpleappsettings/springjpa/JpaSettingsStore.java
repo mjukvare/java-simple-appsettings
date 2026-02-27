@@ -8,7 +8,6 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 import tools.jackson.core.JacksonException;
-import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
 
 import java.util.List;
@@ -36,7 +35,7 @@ public class JpaSettingsStore implements SettingsStore {
     public List<AppSettingInfo> listAll() {
         log.debug("Listing all app settings");
         List<AppSettingInfo> settings = repository.findAll().stream()
-                .map(this::toAppSettingInfo)
+                .map(entity -> new AppSettingInfo(entity.getName()))
                 .toList();
 
         log.debug("Found {} app settings", settings.size());
@@ -62,42 +61,19 @@ public class JpaSettingsStore implements SettingsStore {
 
     @Override
     @Transactional
-    public void save(AppSetting appSetting) {
-        log.debug("Saving app setting to database: {}", appSetting.getName());
-        AppSettingEntity entity = toEntity(appSetting);
+    public void save(String name, AppSetting appSetting) {
+        log.debug("Saving app setting to database: {}", name);
+        AppSettingEntity entity = toEntity(name, appSetting);
         repository.save(entity);
-        log.trace("Persisted app setting entity: {}", appSetting.getName());
+        log.trace("Persisted app setting entity: {}", name);
     }
 
     @Override
     @Transactional
-    public void delete(AppSetting appSetting) {
-        if (appSetting == null) {
-            log.warn("Attempted to delete null app setting. Will do nothing.");
-            return;
-        }
-        if (appSetting.getName() == null) {
-            log.warn("Attempted to delete app setting with null name. Will do nothing.");
-            return;
-        }
-
-        log.debug("Deleting app setting from database: {}", appSetting.getName());
-        repository.deleteById(appSetting.getName());
-        log.trace("Deleted app setting entity: {}", appSetting.getName());
-    }
-
-    private AppSettingInfo toAppSettingInfo(AppSettingEntity entity) {
-        String description = "";
-        try {
-            JsonNode node = objectMapper.readTree(entity.getData());
-            JsonNode descNode = node.get("description");
-            if (descNode != null && descNode.isString()) {
-                description = descNode.asString();
-            }
-        } catch (JacksonException e) {
-            log.warn("Failed to parse description from app setting '{}': {}", entity.getName(), e.getMessage());
-        }
-        return new AppSettingInfo(entity.getName(), description);
+    public void delete(String name) {
+        log.debug("Deleting app setting from database: {}", name);
+        repository.deleteById(name);
+        log.trace("Deleted app setting entity: {}", name);
     }
 
     private <T extends AppSetting> T toAppSetting(AppSettingEntity entity, Class<T> type) {
@@ -109,12 +85,12 @@ public class JpaSettingsStore implements SettingsStore {
         }
     }
 
-    private AppSettingEntity toEntity(AppSetting appSetting) {
+    private AppSettingEntity toEntity(String name, AppSetting appSetting) {
         try {
             String json = objectMapper.writeValueAsString(appSetting);
-            return new AppSettingEntity(appSetting.getName(), json);
+            return new AppSettingEntity(name, json);
         } catch (JacksonException e) {
-            log.error("Failed to serialize AppSetting to JSON: {}", appSetting.getName(), e);
+            log.error("Failed to serialize AppSetting to JSON: {}", name, e);
             throw new IllegalArgumentException("Failed to serialize app setting", e);
         }
     }
