@@ -145,7 +145,7 @@ Add the dependency and annotate your main application class:
 
 ```java
 @SpringBootApplication
-@EnableAppSettingEnumValidation(Settings.class)
+@EnableAppSettingEnumValidation(Settings.class) // <- Add this
 public class MyApplication { ... }
 ```
 

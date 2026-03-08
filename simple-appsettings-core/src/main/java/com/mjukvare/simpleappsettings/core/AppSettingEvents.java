@@ -1,150 +1,126 @@
 package com.mjukvare.simpleappsettings.core;
 
 import com.mjukvare.simpleappsettings.core.events.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Stream;
 
 /**
- * Event registry for app setting lifecycle events.
+ * Dispatcher for app setting lifecycle events.
  *
- * <p>Supports global handlers (fire for all settings) and name-based handlers
- * (fire only for a specific setting). Names can be provided as enum constants
- * or strings.</p>
+ * <p>Handlers are registered via {@code addHandler} and invoked according to their scope:
  *
- * <p>Example usage:</p>
+ * <ul>
+ *   <li>Handlers <em>without</em> {@link ForSetting} are global — invoked for every event of their type.</li>
+ *   <li>Handlers <em>with</em> {@link ForSetting} are scoped — invoked only when the setting name matches.</li>
+ * </ul>
+ *
  * <pre>{@code
- * AppSettingEvents events = new AppSettingEvents()
- *     .onCreated(ctx -> log.info("Created: {}", ctx.name()))
- *     .onFeatureEnabled(Settings.DARK_MODE, flag -> applyTheme(flag.enabled()))
- *     .onUpdated(Settings.RATE_LIMIT, setting -> reconfigure((RateLimit) setting));
+ * @Component
+ * @ForSetting("DARK_MODE")
+ * class DarkModeEnabledHandler implements OnFeatureEnabledHandler {
+ *     @Override
+ *     public void handle(OnFeatureEnabledContext ctx) {
+ *         // react to DARK_MODE being enabled
+ *     }
+ * }
+ * }</pre>
  *
- * manager.setEvents(events);
+ * <p>A handler without {@code @ForSetting} receives all events of its type:
+ *
+ * <pre>{@code
+ * @Component
+ * class AuditOnUpdatedHandler implements OnUpdatedHandler {
+ *     @Override
+ *     public void handle(OnUpdatedContext ctx) {
+ *         audit.record(ctx.name(), ctx.setting());
+ *     }
+ * }
  * }</pre>
  */
 public class AppSettingEvents {
 
-    private final List<Consumer<OnCreatedContext>> globalOnCreated = new ArrayList<>();
-    private final List<Consumer<OnDeletedContext>> globalOnDeleted = new ArrayList<>();
-    private final List<Consumer<OnUpdatedContext>> globalOnUpdated = new ArrayList<>();
-    private final List<Consumer<OnFeatureEnabledContext>> globalOnFeatureEnabled = new ArrayList<>();
-    private final List<Consumer<OnFeatureDisabledContext>> globalOnFeatureDisabled = new ArrayList<>();
+    private final Logger log = LoggerFactory.getLogger(AppSettingEvents.class);
 
-    private final Map<String, List<Consumer<AppSetting>>> namedOnCreated = new ConcurrentHashMap<>();
-    private final Map<String, List<Consumer<AppSetting>>> namedOnDeleted = new ConcurrentHashMap<>();
-    private final Map<String, List<Consumer<AppSetting>>> namedOnUpdated = new ConcurrentHashMap<>();
-    private final Map<String, List<Consumer<FeatureFlag>>> namedOnFeatureEnabled = new ConcurrentHashMap<>();
-    private final Map<String, List<Consumer<FeatureFlag>>> namedOnFeatureDisabled = new ConcurrentHashMap<>();
+    private final List<OnCreatedHandler> onCreated = new ArrayList<>();
+    private final List<OnUpdatedHandler> onUpdated = new ArrayList<>();
+    private final List<OnDeletedHandler> onDeleted = new ArrayList<>();
+    private final List<OnFeatureEnabledHandler> onFeatureEnabled = new ArrayList<>();
+    private final List<OnFeatureDisabledHandler> onFeatureDisabled = new ArrayList<>();
 
-
-    public AppSettingEvents onCreated(Consumer<OnCreatedContext> handler) {
-        if (handler != null) globalOnCreated.add(handler);
+    public AppSettingEvents addHandler(OnCreatedHandler handler) {
+        onCreated.add(handler);
         return this;
     }
 
-    public AppSettingEvents onDeleted(Consumer<OnDeletedContext> handler) {
-        if (handler != null) globalOnDeleted.add(handler);
+    public AppSettingEvents addHandler(OnUpdatedHandler handler) {
+        onUpdated.add(handler);
         return this;
     }
 
-    public AppSettingEvents onUpdated(Consumer<OnUpdatedContext> handler) {
-        if (handler != null) globalOnUpdated.add(handler);
+    public AppSettingEvents addHandler(OnDeletedHandler handler) {
+        onDeleted.add(handler);
         return this;
     }
 
-    public AppSettingEvents onFeatureEnabled(Consumer<OnFeatureEnabledContext> handler) {
-        if (handler != null) globalOnFeatureEnabled.add(handler);
+    public AppSettingEvents addHandler(OnFeatureEnabledHandler handler) {
+        onFeatureEnabled.add(handler);
         return this;
     }
 
-    public AppSettingEvents onFeatureDisabled(Consumer<OnFeatureDisabledContext> handler) {
-        if (handler != null) globalOnFeatureDisabled.add(handler);
+    public AppSettingEvents addHandler(OnFeatureDisabledHandler handler) {
+        onFeatureDisabled.add(handler);
         return this;
     }
 
-
-    public AppSettingEvents onCreated(Enum<?> key, Consumer<AppSetting> handler) {
-        return onCreated(key.name(), handler);
+    private <H> void dispatch(List<H> handlers, String name, Consumer<H> action) {
+        log.trace("Dispatching event to {} handlers: {}", handlers.size(), name);
+        for (H handler : handlers) {
+            ForSetting scope = handler.getClass().getAnnotation(ForSetting.class);
+            if (scope == null || scope.value().equals(name)) {
+                log.trace("Handler {} has scope: {}", handler.getClass().getName(), scope);
+                action.accept(handler);
+            }
+        }
     }
-
-    public AppSettingEvents onDeleted(Enum<?> key, Consumer<AppSetting> handler) {
-        return onDeleted(key.name(), handler);
-    }
-
-    public AppSettingEvents onUpdated(Enum<?> key, Consumer<AppSetting> handler) {
-        return onUpdated(key.name(), handler);
-    }
-
-    public AppSettingEvents onFeatureEnabled(Enum<?> key, Consumer<FeatureFlag> handler) {
-        return onFeatureEnabled(key.name(), handler);
-    }
-
-    public AppSettingEvents onFeatureDisabled(Enum<?> key, Consumer<FeatureFlag> handler) {
-        return onFeatureDisabled(key.name(), handler);
-    }
-
-
-    public AppSettingEvents onCreated(String name, Consumer<AppSetting> handler) {
-        if (handler != null) namedOnCreated.computeIfAbsent(name, k -> new ArrayList<>()).add(handler);
-        return this;
-    }
-
-    public AppSettingEvents onDeleted(String name, Consumer<AppSetting> handler) {
-        if (handler != null) namedOnDeleted.computeIfAbsent(name, k -> new ArrayList<>()).add(handler);
-        return this;
-    }
-
-    public AppSettingEvents onUpdated(String name, Consumer<AppSetting> handler) {
-        if (handler != null) namedOnUpdated.computeIfAbsent(name, k -> new ArrayList<>()).add(handler);
-        return this;
-    }
-
-    public AppSettingEvents onFeatureEnabled(String name, Consumer<FeatureFlag> handler) {
-        if (handler != null) namedOnFeatureEnabled.computeIfAbsent(name, k -> new ArrayList<>()).add(handler);
-        return this;
-    }
-
-    public AppSettingEvents onFeatureDisabled(String name, Consumer<FeatureFlag> handler) {
-        if (handler != null) namedOnFeatureDisabled.computeIfAbsent(name, k -> new ArrayList<>()).add(handler);
-        return this;
-    }
-
 
     void invokeCreated(OnCreatedContext ctx) {
-        globalOnCreated.forEach(h -> h.accept(ctx));
-        namedOnCreated.getOrDefault(ctx.name(), List.of()).forEach(h -> h.accept(ctx.setting()));
-    }
-
-    void invokeDeleted(OnDeletedContext ctx) {
-        globalOnDeleted.forEach(h -> h.accept(ctx));
-        namedOnDeleted.getOrDefault(ctx.name(), List.of()).forEach(h -> h.accept(ctx.setting()));
+        dispatch(onCreated, ctx.name(), h -> h.handle(ctx));
     }
 
     void invokeUpdated(OnUpdatedContext ctx) {
-        globalOnUpdated.forEach(h -> h.accept(ctx));
-        namedOnUpdated.getOrDefault(ctx.name(), List.of()).forEach(h -> h.accept(ctx.setting()));
+        dispatch(onUpdated, ctx.name(), h -> h.handle(ctx));
+    }
+
+    void invokeDeleted(OnDeletedContext ctx) {
+        dispatch(onDeleted, ctx.name(), h -> h.handle(ctx));
     }
 
     void invokeFeatureEnabled(OnFeatureEnabledContext ctx) {
-        globalOnFeatureEnabled.forEach(h -> h.accept(ctx));
-        namedOnFeatureEnabled.getOrDefault(ctx.name(), List.of()).forEach(h -> h.accept(ctx.featureFlag()));
+        dispatch(onFeatureEnabled, ctx.name(), h -> h.handle(ctx));
     }
 
     void invokeFeatureDisabled(OnFeatureDisabledContext ctx) {
-        globalOnFeatureDisabled.forEach(h -> h.accept(ctx));
-        namedOnFeatureDisabled.getOrDefault(ctx.name(), List.of()).forEach(h -> h.accept(ctx.featureFlag()));
+        dispatch(onFeatureDisabled, ctx.name(), h -> h.handle(ctx));
     }
 
     void invokeFeatureToggle(String name, AppSetting setting) {
-        if (setting instanceof FeatureFlag f) {
-            if (f.enabled()) {
-                invokeFeatureEnabled(new OnFeatureEnabledContext(name, f));
-            } else {
-                invokeFeatureDisabled(new OnFeatureDisabledContext(name, f));
-            }
+        if (!(setting instanceof FeatureFlag f)) {
+            log.error("Cannot invoke feature toggle for non-feature flag setting: {}", name);
+            return;
+        }
+
+        if (f.enabled()) {
+            invokeFeatureEnabled(new OnFeatureEnabledContext(name, f));
+        } else {
+            invokeFeatureDisabled(new OnFeatureDisabledContext(name, f));
         }
     }
 }

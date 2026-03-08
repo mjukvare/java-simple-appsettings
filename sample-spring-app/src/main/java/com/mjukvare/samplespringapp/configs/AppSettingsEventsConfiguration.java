@@ -1,34 +1,62 @@
 package com.mjukvare.samplespringapp.configs;
 
-import com.mjukvare.samplespringapp.Settings;
 import com.mjukvare.samplespringapp.appevents.DarkModeEnabledEvent;
-import com.mjukvare.simpleappsettings.core.AppSettingEvents;
-import com.mjukvare.simpleappsettings.core.AppSettingManager;
-import jakarta.annotation.PostConstruct;
+import com.mjukvare.simpleappsettings.core.ForSetting;
+import com.mjukvare.simpleappsettings.core.events.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class AppSettingsEventsConfiguration {
 
-    private final Logger logger = LoggerFactory.getLogger(AppSettingsEventsConfiguration.class);
-    private final AppSettingManager manager;
-    private final ApplicationEventPublisher publisher;
-
-    public AppSettingsEventsConfiguration(AppSettingManager manager, ApplicationEventPublisher publisher) {
-        this.manager = manager;
-        this.publisher = publisher;
+    @Bean
+    public OnUpdatedHandler auditOnUpdate() {
+        return new AuditOnUpdated();
     }
 
-    @PostConstruct
-    public void setAppSettingsEvents() {
-        manager.setEvents(
-                new AppSettingEvents()
-                        .onUpdated(ctx -> logger.info("{} was updated", ctx.name()))
-                        .onFeatureEnabled(Settings.DARK_MODE, flag -> publisher.publishEvent(new DarkModeEnabledEvent(flag, this)))
-                        .onFeatureDisabled(Settings.DARK_MODE, flag -> logger.info("Dark mode disabled: {}", flag.enabled()))
-        );
+    @Bean
+    public OnFeatureEnabledHandler darkModeEnabled(ApplicationEventPublisher publisher) {
+        return new DarkModeEnabled(publisher);
+    }
+
+    @Bean
+    public OnFeatureDisabledHandler darkModeDisabled() {
+        return new DarkModeDisabled();
+    }
+
+    static class AuditOnUpdated implements OnUpdatedHandler {
+        private static final Logger log = LoggerFactory.getLogger(AuditOnUpdated.class);
+
+        @Override
+        public void handle(OnUpdatedContext ctx) {
+            log.info("{} was updated", ctx.name());
+        }
+    }
+
+    @ForSetting("DARK_MODE")
+    static class DarkModeEnabled implements OnFeatureEnabledHandler {
+        private final ApplicationEventPublisher publisher;
+
+        DarkModeEnabled(ApplicationEventPublisher publisher) {
+            this.publisher = publisher;
+        }
+
+        @Override
+        public void handle(OnFeatureEnabledContext ctx) {
+            publisher.publishEvent(new DarkModeEnabledEvent(ctx.featureFlag(), this));
+        }
+    }
+
+    @ForSetting("DARK_MODE")
+    static class DarkModeDisabled implements OnFeatureDisabledHandler {
+        private static final Logger log = LoggerFactory.getLogger(DarkModeDisabled.class);
+
+        @Override
+        public void handle(OnFeatureDisabledContext ctx) {
+            log.info("Dark mode disabled: {}", ctx.featureFlag().enabled());
+        }
     }
 }

@@ -33,6 +33,7 @@ class CustomTableNameIT {
 
         @Test
         void shouldUseCustomTableName() {
+            // Act & Assert
             assertThatNoException().isThrownBy(() ->
                     settingsStore.save("TEST_SETTING", new TestAppSetting(42)));
 
@@ -57,6 +58,7 @@ class CustomTableNameIT {
 
         @Test
         void shouldUseDefaultTableName() {
+            // Act & Assert
             assertThatNoException().isThrownBy(() ->
                     settingsStore.save("TEST_SETTING", new TestAppSetting(42)));
 

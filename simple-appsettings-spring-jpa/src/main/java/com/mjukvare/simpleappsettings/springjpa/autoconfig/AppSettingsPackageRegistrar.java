@@ -1,5 +1,6 @@
 package com.mjukvare.simpleappsettings.springjpa.autoconfig;
 
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.autoconfigure.AutoConfigurationPackages;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
 import org.springframework.context.annotation.ImportBeanDefinitionRegistrar;
@@ -14,7 +15,7 @@ import org.springframework.core.type.AnnotationMetadata;
 public class AppSettingsPackageRegistrar implements ImportBeanDefinitionRegistrar {
 
     @Override
-    public void registerBeanDefinitions(AnnotationMetadata metadata, BeanDefinitionRegistry registry) {
+    public void registerBeanDefinitions(@NonNull AnnotationMetadata metadata, @NonNull BeanDefinitionRegistry registry) {
         AutoConfigurationPackages.register(registry, "com.mjukvare.simpleappsettings.springjpa");
     }
 }

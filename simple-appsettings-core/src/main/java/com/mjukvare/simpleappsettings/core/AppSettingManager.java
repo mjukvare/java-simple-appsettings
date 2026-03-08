@@ -11,17 +11,6 @@ import java.util.Optional;
 public interface AppSettingManager {
 
     /**
-     * Configures the event handlers to be invoked on setting lifecycle changes.
-     *
-     * <p>Replaces any previously configured events. Passing {@code null} resets
-     * to a no-op default, meaning no handlers will be invoked.
-     *
-     * @param events the event configuration to use, or {@code null} to reset
-     * @see AppSettingEvents
-     */
-    void setEvents(AppSettingEvents events);
-
-    /**
      * Save an app setting. Throws if a setting with the same name already exists.
      */
     <T extends AppSetting> void save(Enum<?> key, T setting);
@@ -67,7 +56,7 @@ public interface AppSettingManager {
     void toggle(Enum<?> key, boolean enabled);
 
     /**
-     * Toggle a feature flag by name. Used internally by the REST controller.
+     * Toggle a feature flag by name.
      *
      * @throws MissingAppSettingException if the feature flag does not exist
      */

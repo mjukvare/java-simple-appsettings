@@ -13,16 +13,16 @@ import java.util.Optional;
 public class DefaultAppSettingManager implements AppSettingManager {
     private static final Logger log = LoggerFactory.getLogger(DefaultAppSettingManager.class);
 
-    private AppSettingEvents events = new AppSettingEvents();
+    private final AppSettingEvents events;
     private final SettingsStore store;
 
     public DefaultAppSettingManager(SettingsStore store) {
-        this.store = store;
+        this(store, new AppSettingEvents());
     }
 
-    @Override
-    public void setEvents(AppSettingEvents events) {
-        this.events = events != null ? events : new AppSettingEvents();
+    public DefaultAppSettingManager(SettingsStore store, AppSettingEvents events) {
+        this.store = store;
+        this.events = events;
     }
 
     @Override
