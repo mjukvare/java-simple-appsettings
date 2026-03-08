@@ -4,7 +4,6 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import org.hibernate.annotations.ColumnTransformer;
 
 import static com.mjukvare.simpleappsettings.springjpa.Constants.DEFAULT_TABLE_NAME;
 
@@ -20,8 +19,7 @@ public class AppSettingEntity {
     @Column(name = "name", nullable = false, unique = true)
     private String name;
 
-    @Column(name = "data", nullable = false, columnDefinition = "jsonb")
-    @ColumnTransformer(write = "?::json")
+    @Column(name = "data", nullable = false, columnDefinition = "TEXT")
     private String data;
 
     protected AppSettingEntity() {
